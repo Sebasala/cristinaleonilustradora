@@ -117,12 +117,66 @@ const calendarContent = {
     retryOrderLabel: "Reintentar",
     orderFallbackMessage:
       "No pudimos confirmar el registro. Guarda este código: {orderId}. Puedes reintentar.",
+    contingencyMessage:
+      "También puedes continuar al pago y enviarnos tu pedido por WhatsApp.",
+    contingencyContinueLabel: "Continuar al pago y confirmar por WhatsApp",
+    orderStorageErrorMessage:
+      "No pudimos guardar tu pedido en esta pestaña. Revisa la configuración del navegador y vuelve a intentarlo sin cerrar esta página.",
     orderSyncedMessage: "Pedido {orderId} registrado.",
     orderChangedFallbackMessage:
       "No pudimos confirmar el pedido {orderId}. Los datos del formulario cambiaron; guarda ese código.",
     orderChangedSyncedMessage:
       "Pedido {orderId} registrado. Los datos del formulario cambiaron después de enviarlo.",
     orderErrorMessage: "No pudimos generar tu pedido. Inténtalo nuevamente.",
+  },
+  confirmation: {
+    title: "Confirmación de pedido | Cristina León",
+    description: "Confirma y paga tu pedido del calendario 2027.",
+    orderTitle: "Gracias por tu pedido",
+    keepTabOpen:
+      "Te recomendamos no cerrar esta pestaña hasta completar el pago y enviar el comprobante por WhatsApp.",
+    saveCodeLabel: "Este es el código de tu pedido:",
+    fallbackNotice:
+      "Por una conexión temporalmente interrumpida, necesitamos que nos envíes tu pedido por WhatsApp para registrarlo. Puedes realizar el pago con los datos de abajo.",
+    summaryTitle: "Resumen de tu pedido",
+    variantLabel: "Formato",
+    quantityLabel: "Cantidad",
+    subtotalLabel: "Subtotal",
+    shippingLabel: "Envío",
+    totalLabel: "Total a pagar",
+    pendingStatus: "Pendiente de pago",
+    paymentTitle: "Medios de pago",
+    paymentInstructions:
+      "Haz una transferencia por Nequi o Bre-B. Después de pagar, envíanos el comprobante por WhatsApp.",
+    holderLabel: "Titular:",
+    methods: {
+      nequi: "Nequi",
+      breb: "Bre-B",
+    },
+    unconfiguredPayment:
+      "Datos de pago no configurados. Consúltanos por WhatsApp.",
+    copy: {
+      label: "Copiar",
+      ariaLabel: "Copiar {method}",
+      copiedLabel: "¡Copiado!",
+      status: "¡Copiado! {method}",
+      error: "No pudimos copiar el dato. Selecciónalo y cópialo manualmente.",
+    },
+    confirmWhatsApp: "Confirmar por WhatsApp",
+    newOrder: "Hacer otro pedido",
+    restartError:
+      "No pudimos borrar el pedido de esta pestaña. Revisa la configuración del navegador y vuelve a intentarlo.",
+    emptyTitle: "No hay un pedido activo en esta pestaña",
+    emptyDescription:
+      "Si ya hiciste un pedido y no lo ves aquí, es posible que haya quedado en otra pestaña o hayas cerrado la pestaña donde lo realizaste. En ese caso, te podemos ayudar por WhatsApp.",
+    calendarLink: "Ir al calendario",
+    supportLink: "Pedir ayuda por WhatsApp",
+    renderErrorTitle: "No pudimos mostrar el detalle del pedido",
+    renderError:
+      "Conservamos tu pedido, pero hubo un problema al mostrarlo en esta página. Contáctanos por WhatsApp para ayudarte.",
+    noScript:
+      "Activa JavaScript para consultar tu pedido en esta pestaña. También puedes",
+    noScriptSupportLink: "pedir ayuda por WhatsApp",
   },
 } as const;
 

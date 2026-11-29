@@ -21,30 +21,42 @@ const { checkout } = calendarContent;
 		<p class="checkout-subtitle">{checkout.subtitle}</p>
 	</header>
 	<div class="checkout-card">
-		<div class="package-selectors">
-			<div class="calendar-checkout-selector">
-				<CalendarVariantSelector
-					idPrefix="checkout-variant"
-					variants={calendarVariantsList}
-				/>
+		<fieldset class="checkout-fields" data-checkout-fields>
+			<div class="package-selectors">
+				<div class="calendar-checkout-selector">
+					<CalendarVariantSelector
+						idPrefix="checkout-variant"
+						variants={calendarVariantsList}
+					/>
+				</div>
+				<QuantitySelector />
 			</div>
-			<QuantitySelector />
-		</div>
-		<form class="checkout-form" novalidate data-checkout-form>
-			<ShippingDestination />
-			<CustomerContactForm />
-			<div class="submit-wrapper">
-				<p class="submit-status" role="status" data-order-status></p>
-				<button
-					id="checkout-submit-btn"
-					class="button checkout-form__submit"
-					type="submit"
-					aria-busy="false"
-				>
-					{checkout.continueLabel}
-				</button>
-			</div>
-		</form>
+			<form class="checkout-form" novalidate data-checkout-form>
+				<ShippingDestination />
+				<CustomerContactForm />
+				<div class="submit-wrapper">
+					<button
+						id="checkout-submit-btn"
+						class="button checkout-form__submit"
+						type="submit"
+						aria-busy="false"
+					>
+						{checkout.continueLabel}
+					</button>
+					<p class="submit-status" role="status" data-order-status></p>
+					<div class="checkout-contingency" data-order-contingency hidden>
+						<p>{checkout.contingencyMessage}</p>
+						<button
+							class="button button-secondary checkout-contingency__continue"
+							type="button"
+							data-order-continue
+						>
+							{checkout.contingencyContinueLabel}
+						</button>
+					</div>
+				</div>
+			</form>
+		</fieldset>
 	</div>
 </section>
 
@@ -55,10 +67,14 @@ const { checkout } = calendarContent;
 		$itemQuantity,
 		$shippingAddress,
 		$shippingCity,
-		$shippingDepartment
+		$shippingDepartment,
+		clearCheckoutSession
 	} from "@stores/orderStore";
 	import { selectedVariant } from "@stores/cartStore";
-	import { $currentOrder } from "@stores/currentOrder";
+	import {
+		$currentOrder,
+		ensureCurrentOrderPersisted
+	} from "@stores/currentOrder";
 	import type { OrderReceipt } from "@stores/currentOrder";
 	import calendarContent from "@data/calendarContent";
 	import {
@@ -69,8 +85,26 @@ const { checkout } = calendarContent;
 	const form = document.querySelector<HTMLFormElement>("[data-checkout-form]");
 	const button = form?.querySelector<HTMLButtonElement>("#checkout-submit-btn");
 	const status = form?.querySelector<HTMLElement>("[data-order-status]");
+	const contingency = form?.querySelector<HTMLElement>(
+		"[data-order-contingency]"
+	);
+	const continueButton = form?.querySelector<HTMLButtonElement>(
+		"[data-order-continue]"
+	);
+	const checkoutFields = form?.closest<HTMLFieldSetElement>(
+		"[data-checkout-fields]"
+	);
+	const checkoutSection = form?.closest<HTMLElement>("#checkout");
 
-	if (form && button && status) {
+	if (
+		form &&
+		button &&
+		status &&
+		contingency &&
+		continueButton &&
+		checkoutFields &&
+		checkoutSection
+	) {
 		const {
 			continueLabel,
 			creatingOrderLabel,
@@ -79,13 +113,56 @@ const { checkout } = calendarContent;
 			orderSyncedMessage,
 			orderChangedFallbackMessage,
 			orderChangedSyncedMessage,
-			orderErrorMessage
+			orderErrorMessage,
+			orderStorageErrorMessage
 		} = calendarContent.checkout;
 		let submitting = false;
+		let navigating = false;
+		const failureKey = "calendar-order-failures";
+		let failures: { orderId: string; count: number } | null = null;
+		try {
+			const saved = window.sessionStorage.getItem(failureKey);
+			if (saved) {
+				const parsed: unknown = JSON.parse(saved);
+				if (
+					typeof parsed === "object" &&
+					parsed !== null &&
+					"orderId" in parsed &&
+					typeof parsed.orderId === "string" &&
+					"count" in parsed &&
+					typeof parsed.count === "number" &&
+					Number.isSafeInteger(parsed.count) &&
+					parsed.count > 0
+				) {
+					failures = { orderId: parsed.orderId, count: parsed.count };
+				}
+			}
+		} catch (error) {
+			console.warn("Could not restore order retry count.", error);
+		}
+
+		const saveFailures = (): void => {
+			try {
+				if (failures)
+					window.sessionStorage.setItem(failureKey, JSON.stringify(failures));
+				else window.sessionStorage.removeItem(failureKey);
+			} catch (error) {
+				console.warn("Could not save order retry count.", error);
+			}
+		};
 
 		const renderOrder = (completed?: OrderReceipt): void => {
 			const receipt = $currentOrder.get();
-			if (receipt && isCurrentOrderForCheckout()) {
+			const matches = receipt !== null && isCurrentOrderForCheckout();
+			const isFallback = matches && receipt.syncStatus === "fallback";
+			const promote =
+				isFallback &&
+				failures?.orderId === receipt.orderId &&
+				failures.count >= 2;
+			contingency.hidden = !isFallback;
+			button.classList.toggle("button-secondary", Boolean(promote));
+			continueButton.classList.toggle("button-secondary", !promote);
+			if (matches) {
 				button.textContent =
 					receipt.syncStatus === "fallback" ? retryOrderLabel : continueLabel;
 				status.textContent = (
@@ -105,6 +182,11 @@ const { checkout } = calendarContent;
 		};
 
 		const onCheckoutChange = (): void => {
+			if (navigating) return;
+			if (failures && !isCurrentOrderForCheckout()) {
+				failures = null;
+				saveFailures();
+			}
 			if (!submitting) renderOrder();
 		};
 		selectedVariant.listen(onCheckoutChange);
@@ -115,25 +197,70 @@ const { checkout } = calendarContent;
 		$customerContact.listen(onCheckoutChange);
 		renderOrder();
 
+		const goToConfirmation = (receipt: OrderReceipt): void => {
+			if (
+				!isCurrentOrderForCheckout() ||
+				!ensureCurrentOrderPersisted(receipt)
+			) {
+				status.textContent = orderStorageErrorMessage;
+				return;
+			}
+			navigating = true;
+			checkoutSection.hidden = true;
+			failures = null;
+			saveFailures();
+			clearCheckoutSession();
+			window.location.assign("/calendario/confirmacion");
+		};
+
+		window.addEventListener("order:created", (event) => {
+			if (!(event instanceof CustomEvent)) return;
+			const receipt: OrderReceipt = event.detail;
+			if (!isCurrentOrderForCheckout()) {
+				renderOrder(receipt);
+				return;
+			}
+			if (receipt.syncStatus === "synced") {
+				goToConfirmation(receipt);
+				return;
+			}
+			failures = {
+				orderId: receipt.orderId,
+				count: failures?.orderId === receipt.orderId ? failures.count + 1 : 1
+			};
+			saveFailures();
+			renderOrder(receipt);
+		});
+
+		continueButton.addEventListener("click", () => {
+			if (submitting) return;
+			const receipt = $currentOrder.get();
+			if (receipt?.syncStatus === "fallback") goToConfirmation(receipt);
+		});
+
 		window.addEventListener("checkout:valid", async () => {
 			if (submitting) return;
 
 			submitting = true;
 			button.disabled = true;
+			continueButton.disabled = true;
+			checkoutFields.disabled = true;
 			button.setAttribute("aria-busy", "true");
 			button.textContent = creatingOrderLabel;
-			status.textContent = "";
 
 			try {
-				const receipt = await createConsolidatedOrder();
-				renderOrder(receipt);
+				await createConsolidatedOrder();
 			} catch (error) {
 				console.error("Could not create order.", error);
-				button.textContent = continueLabel;
+				failures = null;
+				saveFailures();
+				renderOrder();
 				status.textContent = orderErrorMessage;
 			} finally {
 				submitting = false;
 				button.disabled = false;
+				continueButton.disabled = false;
+				checkoutFields.disabled = false;
 				button.setAttribute("aria-busy", "false");
 			}
 		});
@@ -188,6 +315,28 @@ const { checkout } = calendarContent;
 		min-height: 0;
 		padding: 0;
 	}
+
+	.checkout-fields {
+		border: 0;
+		margin: 0;
+		min-width: 0;
+		padding: 0;
+	}
+	.checkout-contingency[hidden] {
+		display: none !important;
+	}
+
+	.checkout-contingency {
+		margin-top: var(--space-half);
+	}
+
+	.checkout-contingency__continue {
+		margin-top: var(--space-half);
+	}
+
+	.submit-status {
+		margin: 0;
+	}
 	@media screen and (min-width: $breakpoint-tablet) {
 		.checkout-card {
 			padding: var(--space);
@@ -203,18 +352,6 @@ const { checkout } = calendarContent;
 		.calendar-checkout-selector {
 			width: 50%;
 			max-width: 500px;
-		}
-
-		.submit-wrapper {
-			align-items: center;
-			display: flex;
-			flex-flow: row-reverse nowrap;
-			justify-content: flex-end;
-			gap: var(--space-half);
-		}
-
-		.submit-status {
-			margin: 0;
 		}
 
 		.checkout-form__submit {

@@ -1,0 +1,427 @@
+---
+import Layout from "@layouts/Layout.astro";
+import calendarContent from "@data/calendarContent";
+import {
+	buildWhatsAppSupportUrl,
+	normalizeWhatsAppNumber
+} from "../../../config/payment";
+
+const whatsappNumber = normalizeWhatsAppNumber(
+	import.meta.env.ADMIN_WHATSAPP_PHONE ?? ""
+);
+if (!whatsappNumber) {
+	throw new Error(
+		"Configura ADMIN_WHATSAPP_PHONE con un número de WhatsApp válido para generar /calendario/confirmacion."
+	);
+}
+
+const holder = import.meta.env.PUBLIC_PAYMENT_HOLDER?.trim();
+const { confirmation } = calendarContent;
+const paymentMethods = [
+	{
+		name: confirmation.methods.nequi,
+		value: import.meta.env.PUBLIC_NEQUI_NUMBER?.trim()
+	},
+	{
+		name: confirmation.methods.breb,
+		value: import.meta.env.PUBLIC_BREB_KEY?.trim()
+	}
+];
+const supportUrl = buildWhatsAppSupportUrl(whatsappNumber);
+---
+
+<Layout
+	title={confirmation.title}
+	description={confirmation.description}
+	url="/calendario"
+	robots="noindex, nofollow"
+>
+	<main
+		class="confirmation"
+		data-confirmation
+		data-whatsapp-number={whatsappNumber}
+	>
+		<section class="confirmation__card" data-confirmation-order hidden>
+			<h2>{confirmation.orderTitle}</h2>
+			<p>{confirmation.keepTabOpen}</p>
+			<div class="code-wrapper">
+				<p>{confirmation.saveCodeLabel}</p>
+				<p class="confirmation-code" data-order-id></p>
+			</div>
+			<p class="confirmation__notice" data-order-fallback hidden>
+				{confirmation.fallbackNotice}
+			</p>
+
+			<h3>{confirmation.summaryTitle}</h3>
+			<dl class="confirmation__summary">
+				<div>
+					<dt>{confirmation.variantLabel}</dt>
+					<dd data-order-variant></dd>
+				</div>
+				<div>
+					<dt>{confirmation.quantityLabel}</dt>
+					<dd data-order-quantity></dd>
+				</div>
+				<div>
+					<dt>{confirmation.subtotalLabel}</dt>
+					<dd data-order-subtotal></dd>
+				</div>
+				<div>
+					<dt>{confirmation.shippingLabel}</dt>
+					<dd data-order-shipping></dd>
+				</div>
+				<div>
+					<dt class="total-label">{confirmation.totalLabel}</dt>
+					<dd class="total-value" data-order-total></dd>
+				</div>
+			</dl>
+
+			<p class="confirmation__status">{confirmation.pendingStatus}</p>
+
+			<h3>{confirmation.paymentTitle}</h3>
+			<p class="confirmation-instructions">
+				{confirmation.paymentInstructions}
+			</p>
+			<p
+				class="confirmation__copy-status visually-hidden"
+				role="status"
+				aria-live="polite"
+				data-copy-status
+			></p>
+			{holder && (
+				<p>
+					<strong>{confirmation.holderLabel}</strong> {holder}
+				</p>
+			)}
+			<div class="confirmation__payments">
+				{paymentMethods.map((method) => (
+					<div class="confirmation__payment">
+						<div>
+							<strong>{method.name}</strong>
+							<p>{method.value || confirmation.unconfiguredPayment}</p>
+						</div>
+						{method.value && (
+							<button
+								type="button"
+								class="button button-secondary confirmation__copy"
+								data-copy-value={method.value}
+								data-copy-method={method.name}
+								aria-label={confirmation.copy.ariaLabel.replace(
+									"{method}",
+									method.name
+								)}
+							>
+								<span data-copy-label>{confirmation.copy.label}</span>
+							</button>
+						)}
+					</div>
+				))}
+			</div>
+			<div class="buttons">
+				<a
+					class="button confirmation__primary"
+					data-order-whatsapp
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{confirmation.confirmWhatsApp}
+				</a>
+				<button
+					class="button button-secondary confirmation__restart"
+					type="button"
+					data-new-order
+				>
+					{confirmation.newOrder}
+				</button>
+			</div>
+			<p role="alert" data-restart-error></p>
+		</section>
+
+		<section class="confirmation__card" data-confirmation-empty hidden>
+			<h2>{confirmation.emptyTitle}</h2>
+			<p>{confirmation.emptyDescription}</p>
+			<a
+				class="button confirmation__support"
+				href={supportUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{confirmation.supportLink}
+			</a>
+			<a
+				class="button button-secondary confirmation__primary"
+				href="/calendario"
+			>
+				{confirmation.calendarLink}
+			</a>
+		</section>
+		<section class="confirmation__card" data-confirmation-error hidden>
+			<h2>{confirmation.renderErrorTitle}</h2>
+			<p>{confirmation.renderError}</p>
+			<a
+				class="button confirmation__support"
+				href={supportUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{confirmation.supportLink}
+			</a>
+		</section>
+		<noscript>
+			<p>
+				{confirmation.noScript}
+				<a href={supportUrl}>{confirmation.noScriptSupportLink}</a>.
+			</p>
+		</noscript>
+	</main>
+</Layout>
+
+<script>
+	import { calendarVariants, formatCOP } from "@data/calendarVariants";
+	import calendarContent from "@data/calendarContent";
+	import { $currentOrder, clearCurrentOrder } from "@stores/currentOrder";
+	import { buildWhatsAppOrderUrl } from "../../../config/payment";
+
+	const { confirmation } = calendarContent;
+	const root = document.querySelector<HTMLElement>("[data-confirmation]");
+	const orderView = root?.querySelector<HTMLElement>(
+		"[data-confirmation-order]"
+	);
+	const emptyView = root?.querySelector<HTMLElement>(
+		"[data-confirmation-empty]"
+	);
+	const errorView = root?.querySelector<HTMLElement>(
+		"[data-confirmation-error]"
+	);
+	const receipt = $currentOrder.get();
+
+	const renderOrder = (
+		pageRoot: HTMLElement,
+		view: HTMLElement,
+		error: HTMLElement,
+		order: NonNullable<typeof receipt>
+	): void => {
+		const showRenderError = (reason: string): void => {
+			console.error("Could not render order confirmation.", reason);
+			view.hidden = true;
+			error.hidden = false;
+		};
+		const textFields: [string, string][] = [
+			["[data-order-id]", order.orderId],
+			["[data-order-variant]", calendarVariants[order.variant].name],
+			["[data-order-quantity]", String(order.quantity)],
+			["[data-order-subtotal]", formatCOP(order.subtotal)],
+			["[data-order-shipping]", formatCOP(order.shippingCost)],
+			["[data-order-total]", formatCOP(order.total)]
+		];
+		for (const [selector, value] of textFields) {
+			const element = view.querySelector<HTMLElement>(selector);
+			if (!element) {
+				showRenderError(`Missing confirmation element: ${selector}`);
+				return;
+			}
+			element.textContent = value;
+		}
+
+		const notice = view.querySelector<HTMLElement>("[data-order-fallback]");
+		const whatsapp = view.querySelector<HTMLAnchorElement>(
+			"[data-order-whatsapp]"
+		);
+		const restart = view.querySelector<HTMLButtonElement>("[data-new-order]");
+		const restartError = view.querySelector<HTMLElement>(
+			"[data-restart-error]"
+		);
+		const copyStatus = view.querySelector<HTMLElement>("[data-copy-status]");
+		const number = pageRoot.dataset.whatsappNumber;
+		if (!notice || !whatsapp || !restart || !restartError || !copyStatus || !number) {
+			showRenderError("A required confirmation control is missing.");
+			return;
+		}
+		notice.hidden = order.syncStatus !== "fallback";
+		whatsapp.href = buildWhatsAppOrderUrl(order, number);
+		restart.addEventListener("click", () => {
+			if (clearCurrentOrder()) window.location.assign("/calendario");
+			else restartError.textContent = confirmation.restartError;
+		});
+
+		view
+			.querySelectorAll<HTMLButtonElement>("[data-copy-value]")
+			.forEach((button) => {
+				let timeout: number | undefined;
+				button.addEventListener("click", async () => {
+					const value = button.dataset.copyValue;
+					const label = button.querySelector<HTMLElement>("[data-copy-label]");
+					if (!value || !label) {
+						console.error(
+							"Payment copy control is missing its value or label."
+						);
+						copyStatus.textContent = confirmation.copy.error;
+						return;
+					}
+					try {
+						if (!navigator.clipboard?.writeText)
+							throw new Error("Clipboard API is unavailable.");
+						await navigator.clipboard.writeText(value);
+						window.clearTimeout(timeout);
+						label.textContent = confirmation.copy.copiedLabel;
+						copyStatus.textContent = confirmation.copy.status.replace(
+							"{method}",
+							button.dataset.copyMethod ?? ""
+						);
+						timeout = window.setTimeout(() => {
+							label.textContent = confirmation.copy.label;
+							copyStatus.textContent = "";
+						}, 2000);
+					} catch (copyError) {
+						console.warn("Could not copy payment details.", copyError);
+						window.clearTimeout(timeout);
+						label.textContent = confirmation.copy.label;
+						copyStatus.textContent = confirmation.copy.error;
+					}
+				});
+			});
+
+		view.hidden = false;
+		try {
+			const key = `calendar-order-confirmed:${order.orderId}`;
+			if (!window.sessionStorage.getItem(key)) {
+				window.sessionStorage.setItem(key, "1");
+				window.dispatchEvent(
+					new CustomEvent("order:confirmed", {
+						detail: {
+							orderId: order.orderId,
+							currency: "COP",
+							value: order.total,
+							shipping: order.shippingCost,
+							variant: order.variant,
+							quantity: order.quantity,
+							syncStatus: order.syncStatus
+						}
+					})
+				);
+			}
+		} catch (analyticsError) {
+			console.warn(
+				"Could not deduplicate the order confirmation event.",
+				analyticsError
+			);
+		}
+	};
+
+	if (!root || !orderView || !emptyView || !errorView) {
+		console.error("Confirmation page could not be initialized.");
+		if (orderView) orderView.hidden = true;
+		if (emptyView) emptyView.hidden = true;
+		if (errorView) errorView.hidden = false;
+	} else if (!receipt) {
+		emptyView.hidden = false;
+	} else {
+		renderOrder(root, orderView, errorView, receipt);
+	}
+</script>
+
+<style lang="scss">
+	@use "../../../styles/base/breakpoints" as *;
+
+	.confirmation [hidden] {
+		display: none !important;
+	}
+
+	.confirmation__card {
+		background: var(--color-white);
+		border-radius: calc(var(--space) * 1.5);
+		box-shadow: var(--box-shadow);
+		padding: var(--space) var(--space-half) var(--space-half);
+		max-width: var(--max-width);
+	}
+
+	.code-wrapper {
+		margin: var(--space) 0 var(--space-2);
+	}
+
+	.confirmation-code {
+		font-size: var(--font-size-3);
+		opacity: var(--opacity-full);
+		margin-bottom: var(--space-2);
+	}
+
+	.confirmation__status,
+	.confirmation__notice {
+		background: var(--color-accent-light);
+		border-radius: var(--space-half);
+		padding: var(--space-half);
+		margin: 0 0 var(--space-2);
+	}
+
+	.confirmation__summary {
+		margin: 0 0 var(--space);
+
+		div {
+			display: flex;
+			justify-content: space-between;
+			gap: var(--space-half);
+			line-height: var(--space);
+			margin: var(--space-half) 0;
+		}
+
+		dt,
+		dd {
+			opacity: var(--opacity-medium);
+		}
+
+		dd {
+			margin: 0;
+			text-align: right;
+		}
+
+		.total-label,
+		.total-value {
+			font-size: var(--font-size-3);
+			margin: var(--space) 0;
+			opacity: 1;
+		}
+	}
+
+	.confirmation__payments {
+		margin-bottom: var(--space-half);
+	}
+
+	.confirmation__payment {
+		align-items: center;
+		border-bottom: 1px solid var(--color-accent-light);
+		display: flex;
+		gap: var(--space-half);
+		justify-content: space-between;
+		padding: var(--space-half) 0;
+		overflow-wrap: anywhere;
+	}
+
+	.confirmation__copy {
+		flex-shrink: 0;
+	}
+
+	.confirmation-instructions {
+		opacity: var(--opacity-high);
+		margin: var(--space) 0 var(--space-2);
+	}
+
+	.confirmation__primary,
+	.confirmation__restart,
+	.confirmation__support {
+		display: block;
+		margin-top: var(--space-half);
+		text-align: center;
+		width: 100%;
+	}
+
+	.buttons {
+		margin-top: var(--space-2);
+	}
+
+	@media screen and (min-width: $breakpoint-tablet) {
+		.confirmation__card {
+			padding: var(--space-2);
+			border-radius: calc(var(--space) * 3);
+		}
+	}
+</style>

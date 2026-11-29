@@ -60,10 +60,10 @@ El formulario del Taller de Ilustración Poética, disponible en
 La función `netlify/functions/lead.ts` recibe el objeto JSON y reenvía sus
 campos de tipo texto a `GOOGLE_SHEETS_WEBHOOK_URL`.
 
-| Variable                    | Uso                                                               |
-| :-------------------------- | :---------------------------------------------------------------- |
-| `GOOGLE_SHEETS_WEBHOOK_URL` | URL del webhook que recibe los datos capturados                   |
-| `ADMIN_WHATSAPP_PHONE`      | Número opcional devuelto al frontend después de registrar un lead |
+| Variable                    | Uso                                                                      |
+| :-------------------------- | :----------------------------------------------------------------------- |
+| `GOOGLE_SHEETS_WEBHOOK_URL` | URL del webhook que recibe los datos capturados                          |
+| `ADMIN_WHATSAPP_PHONE`      | Número público de WhatsApp para leads y pedidos; requerido para compilar |
 
 Configúralas en el entorno local de Netlify o en las variables de entorno del
 sitio desplegado. Nunca agregues secretos al repositorio.
@@ -96,6 +96,7 @@ apps-script/         Integraciones auxiliares de Google Apps Script
 - `/` — Portafolio principal
 - `/biografia/` — Información sobre la artista
 - `/calendario/` — Catálogo y checkout del calendario
+- `/calendario/confirmacion/` — Confirmación y pago del pedido en la pestaña actual
 - `/talleres/` — Talleres disponibles
 - `/talleres/ilustracion-poetica/` — Taller y formulario de captación de leads
 - `/politica-de-privacidad/` — Política de privacidad
@@ -107,8 +108,20 @@ apps-script/         Integraciones auxiliares de Google Apps Script
 se guardan en `sessionStorage` junto con el resto del checkout.
 
 El formulario emite `checkout:validate` y, si todos los campos son válidos,
-`checkout:valid`. El servicio de órdenes guarda el recibo en `$currentOrder` y
-emite `order:created`; no limpia el checkout ni navega a una pantalla de pago.
+`checkout:valid`. El servicio guarda el recibo en `$currentOrder` y emite
+`order:created`. Si se registra correctamente, se limpia el checkout y se
+abre `/calendario/confirmacion`; si falla, el comprador puede reintentar con el mismo
+código o continuar y enviar el pedido completo por WhatsApp. El recibo se
+conserva en `sessionStorage` de esa pestaña hasta elegir «Hacer otro pedido».
 La estructura del recibo se valida tanto al restaurarlo en el navegador como
 en la función de órdenes, mediante `src/utils/orderValidation.ts`. La función
 además verifica los datos del checkout y los precios y tarifas vigentes.
+
+Para publicar la confirmación, configura `ADMIN_WHATSAPP_PHONE` con el número
+de atención (diez dígitos colombianos o número con indicativo internacional).
+El número se incluye en los enlaces públicos de WhatsApp; sin un número válido
+la compilación falla. Configura también `PUBLIC_PAYMENT_HOLDER`,
+`PUBLIC_NEQUI_NUMBER` y `PUBLIC_BREB_KEY`
+con los datos reales de pago. Los métodos sin datos se indican como no
+configurados y no muestran botón de copia. Nunca uses datos ficticios como
+destinos de pago.

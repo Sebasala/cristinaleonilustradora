@@ -1,9 +1,8 @@
 ---
 import Footer from "@components/Footer.astro";
 import LayoutGlobal from "@layouts/LayoutGlobal.astro";
-import '@styles/global.scss';
-const { title, description, og, url, structuredData } = Astro.props;
-console.log({url});
+import "@styles/global.scss";
+const { title, description, og, url, structuredData, robots } = Astro.props;
 const properties = {
 	heading: "Cristina León",
 	pages: [
@@ -28,7 +27,9 @@ const properties = {
 };
 const { heading, pages } = properties;
 const whatsappPhone = import.meta.env.ADMIN_WHATSAPP_PHONE;
-const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefined;
+const whatsappHref = whatsappPhone
+	? `https://wa.me/${whatsappPhone}`
+	: undefined;
 ---
 
 <LayoutGlobal
@@ -36,13 +37,16 @@ const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefine
 	description={description}
 	og={og}
 	structuredData={structuredData}
+	robots={robots}
 >
 	<body>
 		<header>
-		
 			<div class="logo">
 				<a href="/" title="Cristina León Ilustradora, Bogotá, Colombia">
-					<img src="/img/logos/cl.svg" alt="Cristina León Ilustradora, Bogotá, Colombia">
+					<img
+						src="/img/logos/cl.svg"
+						alt="Cristina León Ilustradora, Bogotá, Colombia"
+					/>
 					<div>
 						<h1>{heading}</h1>
 						<p>Artista Plástica</p>
@@ -55,12 +59,13 @@ const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefine
 				<ul class="nav-links-list">
 					{pages.map((page) => (
 						<li class:list={["nav-item", page.href === url && "current-page"]}>
-							<a class="nav-link" href={page.href}>{page.label}</a>
+							<a class="nav-link" href={page.href}>
+								{page.label}
+							</a>
 						</li>
 					))}
 				</ul>
 			</nav>
-	
 		</header>
 		<slot />
 		<Footer />
@@ -72,7 +77,7 @@ const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefine
 				target="_blank"
 				rel="noopener noreferrer"
 			>
-				<img class="icon" src="/icons/whatsapp.svg">
+				<img class="icon" src="/icons/whatsapp.svg" />
 			</a>
 		)}
 	</body>
@@ -107,7 +112,7 @@ const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefine
 	}
 
 	.nav-link {
-		color: var(--color-text);			
+		color: var(--color-text);
 		display: inline-block;
 		padding: var(--space-half);
 		letter-spacing: var(--letter-spaced);
@@ -143,20 +148,21 @@ const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefine
 
 	.current-page {
 		opacity: 1;
-		.nav-link{
+		.nav-link {
 			background: linear-gradient(
-			90deg,
-			rgb(3, 94, 3),
-			rgb(13, 13, 180), 
-			rgb(181, 11, 181), 
-			rgb(173, 13, 13), 
-			rgb(125, 84, 6), 
-			rgb(107, 107, 4), 
-			rgb(3, 96, 3),
-			rgb(14, 14, 180)
-		);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;}
+				90deg,
+				rgb(3, 94, 3),
+				rgb(13, 13, 180),
+				rgb(181, 11, 181),
+				rgb(173, 13, 13),
+				rgb(125, 84, 6),
+				rgb(107, 107, 4),
+				rgb(3, 96, 3),
+				rgb(14, 14, 180)
+			);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
 	}
 
 	.whatsapp-float {
@@ -174,7 +180,9 @@ const whatsappHref = whatsappPhone ? `https://wa.me/${whatsappPhone}` : undefine
 		color: var(--color-black);
 		width: calc(var(--space) * 2);
 		height: calc(var(--space) * 2);
-		transition: transform 0.2s ease, box-shadow 0.2s ease;
+		transition:
+			transform 0.2s ease,
+			box-shadow 0.2s ease;
 
 		&:hover,
 		&:focus-visible {
