@@ -147,7 +147,7 @@ const calendarContent = {
     pendingStatus: "Pendiente de pago",
     paymentTitle: "Medios de pago",
     paymentInstructions:
-      "Haz una transferencia por Nequi o Bre-B. Después de pagar, envíanos el comprobante por WhatsApp.",
+      "Haz una transferencia por Nequi o Bre-B. ¿Pagas desde Bancolombia u otro banco? Puedes transferir directamente a nuestro Nequi o usar la llave Bre-B. Después de pagar, envíanos el comprobante por WhatsApp.",
     holderLabel: "Titular:",
     methods: {
       nequi: "Nequi",
