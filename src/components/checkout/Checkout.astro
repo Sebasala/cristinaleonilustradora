@@ -213,6 +213,13 @@ const { checkout } = calendarContent;
 			window.location.assign("/calendario/confirmacion");
 		};
 
+		window.addEventListener("pageshow", () => {
+			if (!navigating) return;
+			navigating = false;
+			renderOrder();
+			checkoutSection.hidden = false;
+		});
+
 		window.addEventListener("order:created", (event) => {
 			if (!(event instanceof CustomEvent)) return;
 			const receipt: OrderReceipt = event.detail;
