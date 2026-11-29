@@ -29,6 +29,40 @@ const STORAGE_KEY = "calendar-current-order";
 
 export const $currentOrder = atom<OrderReceipt | null>(null);
 
+export const clearCurrentOrder = (): boolean => {
+  if (typeof window === "undefined") return false;
+  $currentOrder.set(null);
+  try {
+    if (window.sessionStorage.getItem(STORAGE_KEY) !== null) {
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    }
+    return window.sessionStorage.getItem(STORAGE_KEY) === null;
+  } catch (error) {
+    console.warn("Could not verify removal of the order receipt.", error);
+    return false;
+  }
+};
+
+export const ensureCurrentOrderPersisted = (receipt: OrderReceipt): boolean => {
+  if (typeof window === "undefined") return false;
+  try {
+    const currentReceipt = $currentOrder.get();
+    if (!currentReceipt || currentReceipt.orderId !== receipt.orderId)
+      return false;
+    const serialized = JSON.stringify(currentReceipt);
+    if (window.sessionStorage.getItem(STORAGE_KEY) !== serialized) {
+      window.sessionStorage.setItem(STORAGE_KEY, serialized);
+    }
+    return window.sessionStorage.getItem(STORAGE_KEY) === serialized;
+  } catch (error) {
+    console.warn(
+      "Could not persist the order receipt in session storage.",
+      error,
+    );
+    return false;
+  }
+};
+
 if (typeof window !== "undefined") {
   try {
     const saved = window.sessionStorage.getItem(STORAGE_KEY);
