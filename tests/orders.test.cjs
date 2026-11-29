@@ -122,6 +122,73 @@ test("fallback retries the same ID and snapshot and can become synced", async ()
   assert.equal(next.syncStatus, "synced");
 });
 
+test("clearing checkout preserves the receipt, and clearing the receipt leaves checkout alone", async () => {
+  const storage = new Map();
+  const { stores, cart, receipt, service } = setup(storage);
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  const order = await service.createConsolidatedOrder();
+  stores.clearCheckoutSession();
+  assert.equal(cart.selectedVariant.get(), "desk-2027");
+  assert.equal(stores.$itemQuantity.get(), 1);
+  assert.equal(stores.$shippingDepartment.get(), "");
+  assert.equal(stores.$shippingCity.get(), "");
+  assert.equal(stores.$shippingAddress.get().address, "");
+  assert.equal(stores.$customerContact.get().fullName, "");
+  assert.equal(stores.$customerContact.get().acceptedPrivacy, false);
+  assert.equal(storage.has("calendar-checkout"), false);
+  assert.deepEqual(receipt.$currentOrder.get(), order);
+  assert.deepEqual(JSON.parse(storage.get("calendar-current-order")), order);
+  stores.setQuantity(2);
+  assert.equal(receipt.clearCurrentOrder(), true);
+  assert.equal(receipt.$currentOrder.get(), null);
+  assert.equal(storage.has("calendar-current-order"), false);
+  assert.equal(stores.$itemQuantity.get(), 2);
+});
+
+test("clearing the current order during SSR does not mutate the shared store", async () => {
+  const { receipt, service } = setup(new Map());
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  const order = await service.createConsolidatedOrder();
+  const browser = global.window;
+
+  try {
+    global.window = undefined;
+    assert.equal(receipt.clearCurrentOrder(), false);
+    assert.deepEqual(receipt.$currentOrder.get(), order);
+  } finally {
+    global.window = browser;
+  }
+
+  assert.deepEqual(JSON.parse(global.window.sessionStorage.getItem("calendar-current-order")), order);
+});
+
+test("WhatsApp links normalize the destination and include the right order details", async () => {
+  const { service, load } = setup();
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  const fallback = await service.createConsolidatedOrder();
+  const payment = load("src/config/payment.ts");
+  assert.equal(payment.normalizeWhatsAppNumber("300 123-4567"), "573001234567");
+  assert.equal(payment.normalizeWhatsAppNumber("+57 (300) 123-4567"), "573001234567");
+  assert.equal(payment.normalizeWhatsAppNumber("not-a-number"), "");
+  assert.throws(() => payment.buildWhatsAppSupportUrl(""), /Invalid WhatsApp/);
+  const syncedUrl = new URL(payment.buildWhatsAppOrderUrl({ ...fallback, syncStatus: "synced" }, "3001234567"));
+  const synced = syncedUrl.searchParams.get("text");
+  assert.equal(syncedUrl.origin + syncedUrl.pathname, "https://wa.me/573001234567");
+  assert.match(synced, new RegExp(`#${fallback.orderId}`));
+  assert.match(synced, /Ana Perez/);
+  assert.match(synced, /Pared/);
+  assert.match(synced, /180[.\s]000/);
+  assert.match(synced, /comprobante/i);
+  assert.doesNotMatch(synced, /Cédula|Calle 123|registro manual/);
+  const recovery = new URL(payment.buildWhatsAppOrderUrl(fallback, "+57 300 123 4567")).searchParams.get("text");
+  for (const text of [
+    "registro manual", "Subtotal:", "Envío:", "Total a pagar:", "Celular: 3001234567",
+    "Correo: ana@example.test", "Cédula: 12345678", "Calle 123", "Centro",
+    "Bogotá", "Colombia", "Complemento:", "Notas de entrega:"
+  ]) assert.ok(recovery.includes(text), text);
+  assert.match(new URL(payment.buildWhatsAppSupportUrl("3001234567")).searchParams.get("text"), /ayuda/i);
+});
+
 test("unavailable service, rate limiting, bad responses and timeout preserve an unconfirmed receipt", async () => {
   for (const kind of ["unavailable", "rate-limit", "http", "invalid", "malformed", "opaque", "timeout"]) {
     const { service } = setup();
@@ -299,22 +366,40 @@ test("Netlify aborts a slow upstream request before the browser timeout", async 
   }
 });
 
-test("checkout disables duplicate submissions and offers a real retry after fallback", async () => {
-  const { load, stores } = setup();
+function setupCheckout(storage) {
+  const context = setup(storage);
   const form = new EventTarget();
-  const button = {
-    textContent: "Continuar al pago",
-    disabled: false,
-    attributes: {},
-    setAttribute(name, value) { this.attributes[name] = value; }
-  };
+  const checkoutFields = { disabled: false };
+  const checkoutSection = { hidden: false };
+  const classes = () => ({
+    values: new Set(),
+    toggle(name, force) {
+      if (force) this.values.add(name);
+      else this.values.delete(name);
+    },
+    contains(name) { return this.values.has(name); }
+  });
+  const button = Object.assign(new EventTarget(), {
+    textContent: "Continuar al pago", disabled: false, attributes: {}, classList: classes(),
+    setAttribute(name, value) { this.attributes[name] = value; },
+  });
+  const continueButton = Object.assign(new EventTarget(), { classList: classes() });
+  const contingency = { hidden: true };
   const status = { textContent: "" };
   form.querySelector = (selector) => ({
     "#checkout-submit-btn": button,
     "[data-order-status]": status,
+    "[data-order-contingency]": contingency,
+    "[data-order-continue]": continueButton,
     '[aria-invalid="true"]': null
   })[selector];
+  form.closest = (selector) => ({
+    "[data-checkout-fields]": checkoutFields,
+    "#checkout": checkoutSection
+  })[selector] ?? null;
   global.document = { querySelector: () => form };
+  const navigations = [];
+  window.location = { assign: (url) => navigations.push(url) };
 
   const source = fs.readFileSync(path.join(root, "src/components/checkout/Checkout.astro"), "utf8")
     .match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -322,55 +407,311 @@ test("checkout disables duplicate submissions and offers a real retry after fall
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
   }).outputText;
   const localRequire = (specifier) => {
-    if (specifier === "../../services/orderService") return load("src/services/orderService.ts");
-    if (specifier.startsWith("@stores/")) return load(`src/stores/${specifier.slice(8)}.ts`);
-    if (specifier.startsWith("@data/")) return load(`src/data/${specifier.slice(6)}.ts`);
+    if (specifier === "../../services/orderService") return context.load("src/services/orderService.ts");
+    if (specifier.startsWith("@stores/")) return context.load(`src/stores/${specifier.slice(8)}.ts`);
+    if (specifier.startsWith("@data/")) return context.load(`src/data/${specifier.slice(6)}.ts`);
     throw new Error(`Unexpected import: ${specifier}`);
   };
   vm.runInThisContext(`(function(require, exports) { ${code}\n})`)(localRequire, {});
+  return { ...context, form, button, status, contingency, continueButton, checkoutFields, checkoutSection, navigations };
+}
 
+test("checkout disables duplicate submissions and promotes WhatsApp after two failures", async () => {
+  const { form, button, status, contingency, continueButton, checkoutFields, checkoutSection, navigations, stores, receipt } = setupCheckout();
   const requests = [];
   let rejectFirst;
   global.fetch = async (_url, options) => {
     requests.push(JSON.parse(options.body));
     if (requests.length === 1) return new Promise((_resolve, reject) => { rejectFirst = reject; });
-    return { ok: true, json: async () => ({ ok: true, orderId: requests.at(-1).orderId }) };
+    return { ok: false, json: async () => ({ ok: false }) };
   };
   form.dispatchEvent(new Event("submit", { cancelable: true }));
   assert.equal(button.disabled, true);
   assert.equal(button.attributes["aria-busy"], "true");
   assert.equal(button.textContent, "Generando tu pedido...");
+  assert.equal(checkoutFields.disabled, true);
+  assert.match(status.textContent, /los datos no se pueden cambiar/);
   window.dispatchEvent(new CustomEvent("checkout:valid"));
   assert.equal(requests.length, 1);
   rejectFirst(new Error("offline"));
   await new Promise(setImmediate);
   assert.equal(button.disabled, false);
   assert.equal(button.attributes["aria-busy"], "false");
+  assert.equal(checkoutFields.disabled, false);
   assert.equal(button.textContent, "Reintentar");
   assert.match(status.textContent, /No pudimos confirmar el registro/);
   assert.match(status.textContent, new RegExp(requests[0].orderId));
+  assert.equal(contingency.hidden, false);
+  assert.deepEqual(navigations, []);
+  assert.equal(stores.$itemQuantity.get(), 2);
 
   form.dispatchEvent(new Event("submit", { cancelable: true }));
   await new Promise(setImmediate);
   assert.equal(requests.length, 2);
   assert.equal(requests[1].orderId, requests[0].orderId);
-  assert.equal(button.textContent, "Continuar al pago");
-  assert.match(status.textContent, /registrado/);
-  stores.setQuantity(3);
-  assert.equal(status.textContent, "");
+  assert.equal(button.classList.contains("button-secondary"), true);
+  assert.equal(continueButton.classList.contains("button-secondary"), false);
+  continueButton.dispatchEvent(new Event("click"));
+  assert.deepEqual(navigations, ["/calendario/confirmacion"]);
+  assert.equal(checkoutSection.hidden, true);
+  assert.equal(stores.$itemQuantity.get(), 1);
+  assert.equal(receipt.$currentOrder.get().syncStatus, "fallback");
+});
 
+test("checkout resets failure promotion when the order changes", async () => {
+  const { form, button, continueButton, stores } = setupCheckout();
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(button.classList.contains("button-secondary"), true);
+  stores.setQuantity(3);
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(button.classList.contains("button-secondary"), false);
+  assert.equal(continueButton.classList.contains("button-secondary"), true);
+});
+
+test("checkout retains the failure count for the same order after reload", async () => {
+  const storage = new Map();
+  let context = setupCheckout(storage);
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  context.form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  const orderId = context.receipt.$currentOrder.get().orderId;
+  context = setupCheckout(storage);
+  assert.equal(context.contingency.hidden, false);
+  context.form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(context.receipt.$currentOrder.get().orderId, orderId);
+  assert.equal(context.button.classList.contains("button-secondary"), true);
+});
+
+test("checkout hides the fallback action if a retry reports an ID conflict", async () => {
+  const { form, contingency, status, receipt } = setupCheckout();
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(contingency.hidden, false);
+  global.fetch = async () => ({ ok: false, json: async () => ({ error: "ORDER_ID_CONFLICT" }) });
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.equal(contingency.hidden, true);
+  assert.equal(receipt.$currentOrder.get(), null);
+  assert.match(status.textContent, /No pudimos generar tu pedido/);
+});
+
+test("checkout locks fields while syncing and preserves external changes made during a request", async () => {
+  let context = setupCheckout();
   let resolveChanged;
+  const requests = [];
   global.fetch = async (_url, options) => {
     requests.push(JSON.parse(options.body));
     return new Promise((resolve) => { resolveChanged = resolve; });
   };
-  form.dispatchEvent(new Event("submit", { cancelable: true }));
-  stores.setQuantity(2);
+  context.form.dispatchEvent(new Event("submit", { cancelable: true }));
+  assert.equal(context.checkoutFields.disabled, true);
+  context.stores.setQuantity(3);
   resolveChanged({ ok: true, json: async () => ({ ok: true, orderId: requests.at(-1).orderId }) });
   await new Promise(setImmediate);
-  assert.match(status.textContent, /datos del formulario cambiaron/);
-  assert.match(status.textContent, new RegExp(requests.at(-1).orderId));
-  assert.equal(button.textContent, "Continuar al pago");
+  assert.match(context.status.textContent, /datos del formulario cambiaron/);
+  assert.equal(context.stores.$itemQuantity.get(), 3);
+  assert.deepEqual(context.navigations, []);
+
+  context = setupCheckout();
+  global.fetch = async (_url, options) => {
+    const order = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ ok: true, orderId: order.orderId }) };
+  };
+  context.form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.deepEqual(context.navigations, ["/calendario/confirmacion"]);
+  assert.equal(context.checkoutSection.hidden, true);
+  assert.equal(context.stores.$itemQuantity.get(), 1);
+  assert.equal(context.receipt.$currentOrder.get().syncStatus, "synced");
+});
+
+test("checkout does not discard data when the receipt cannot be stored", async () => {
+  const { form, stores, navigations, status } = setupCheckout();
+  window.sessionStorage.setItem = () => { throw new Error("storage unavailable"); };
+  global.fetch = async (_url, options) => {
+    const order = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ ok: true, orderId: order.orderId }) };
+  };
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  assert.deepEqual(navigations, []);
+  assert.equal(stores.$itemQuantity.get(), 2);
+  assert.match(status.textContent, /No pudimos guardar tu pedido/);
+});
+
+test("fallback checkout can continue after session storage becomes available again", async () => {
+  const { form, continueButton, stores, navigations } = setupCheckout();
+  const save = window.sessionStorage.setItem;
+  window.sessionStorage.setItem = () => { throw new Error("storage unavailable"); };
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  form.dispatchEvent(new Event("submit", { cancelable: true }));
+  await new Promise(setImmediate);
+  window.sessionStorage.setItem = save;
+  continueButton.dispatchEvent(new Event("click"));
+  assert.deepEqual(navigations, ["/calendario/confirmacion"]);
+  assert.equal(stores.$itemQuantity.get(), 1);
+  assert.equal(JSON.parse(window.sessionStorage.getItem("calendar-current-order")).syncStatus, "fallback");
+});
+
+function renderConfirmation(
+  context,
+  copyValue = "3001234567",
+  missingSelector = null
+) {
+  const elements = new Map();
+  for (const selector of [
+    "[data-order-id]", "[data-order-variant]", "[data-order-quantity]",
+    "[data-order-subtotal]", "[data-order-shipping]", "[data-order-total]",
+    "[data-order-fallback]", "[data-copy-status]", "[data-restart-error]"
+  ]) elements.set(selector, { textContent: "", hidden: true });
+  const whatsapp = {};
+  const restart = new EventTarget();
+  elements.set("[data-order-whatsapp]", whatsapp);
+  elements.set("[data-new-order]", restart);
+  const copyLabel = { textContent: "Copiar" };
+  const copy = Object.assign(new EventTarget(), {
+    dataset: { copyValue, copyMethod: "Nequi" },
+    querySelector: () => copyLabel,
+    getAttribute: () => "Copiar Nequi"
+  });
+  const orderView = {
+    hidden: true,
+    querySelector: (selector) => selector === missingSelector ? null : elements.get(selector),
+    querySelectorAll: () => [copy]
+  };
+  const emptyView = { hidden: true };
+  const errorView = { hidden: true };
+  const rootElement = {
+    dataset: { whatsappNumber: "573001234567" },
+    querySelector: (selector) => ({
+      "[data-confirmation-order]": orderView,
+      "[data-confirmation-empty]": emptyView,
+      "[data-confirmation-error]": errorView
+    })[selector]
+  };
+  global.document = { querySelector: () => rootElement };
+  const navigations = [];
+  window.location = { assign: (url) => navigations.push(url) };
+  const source = fs.readFileSync(path.join(root, "src/pages/calendario/confirmacion/index.astro"), "utf8")
+    .match(/<script>([\s\S]*?)<\/script>/)[1];
+  const code = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 }
+  }).outputText;
+  const localRequire = (specifier) => {
+    if (specifier === "../../../config/payment") return context.load("src/config/payment.ts");
+    if (specifier.startsWith("@stores/")) return context.load(`src/stores/${specifier.slice(8)}.ts`);
+    if (specifier.startsWith("@data/")) return context.load(`src/data/${specifier.slice(6)}.ts`);
+    throw new Error(`Unexpected import: ${specifier}`);
+  };
+  vm.runInThisContext(`(function(require, exports) { ${code}\n})`)(localRequire, {});
+  return { orderView, emptyView, errorView, elements, whatsapp, restart, copy, copyLabel, navigations };
+}
+
+test("confirmation renders recovery data, copies payment details, and deduplicates analytics", async () => {
+  const context = setup();
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  const order = await context.service.createConsolidatedOrder();
+  const events = [];
+  window.addEventListener("order:confirmed", (event) => events.push(event.detail));
+  let copied;
+  Object.defineProperty(global.navigator, "clipboard", {
+    configurable: true, value: { writeText: async (value) => { copied = value; } }
+  });
+  let timer;
+  window.setTimeout = (callback, delay) => { assert.equal(delay, 2000); timer = callback; return 1; };
+  window.clearTimeout = () => {};
+  const view = renderConfirmation(context);
+  assert.equal(view.orderView.hidden, false);
+  assert.equal(view.emptyView.hidden, true);
+  assert.equal(view.elements.get("[data-order-fallback]").hidden, false);
+  assert.equal(view.elements.get("[data-order-id]").textContent, order.orderId);
+  assert.match(new URL(view.whatsapp.href).searchParams.get("text"), /Cédula: 12345678/);
+  assert.deepEqual(events, [{
+    orderId: order.orderId, currency: "COP", value: order.total,
+    shipping: order.shippingCost, variant: order.variant,
+    quantity: order.quantity, syncStatus: "fallback"
+  }]);
+  view.copy.dispatchEvent(new Event("click"));
+  await new Promise(setImmediate);
+  assert.equal(copied, "3001234567");
+  assert.equal(view.copyLabel.textContent, "¡Copiado!");
+  assert.equal(view.elements.get("[data-copy-status]").textContent, "¡Copiado! Nequi");
+  timer();
+  assert.equal(view.copyLabel.textContent, "Copiar");
+  const reloaded = renderConfirmation(context);
+  assert.equal(events.length, 1);
+  reloaded.restart.dispatchEvent(new Event("click"));
+  assert.deepEqual(reloaded.navigations, ["/calendario"]);
+  assert.equal(context.receipt.$currentOrder.get(), null);
+});
+
+test("synced confirmation shows manual-copy instructions if clipboard access fails", async () => {
+  const context = setup();
+  global.fetch = async (_url, options) => {
+    const order = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ ok: true, orderId: order.orderId }) };
+  };
+  await context.service.createConsolidatedOrder();
+  Object.defineProperty(global.navigator, "clipboard", {
+    configurable: true, value: { writeText: async () => { throw new Error("not allowed"); } }
+  });
+  window.setTimeout = () => 1;
+  window.clearTimeout = () => {};
+  const view = renderConfirmation(context, "account-123");
+  document.createElement = () => { throw new Error("Deprecated copy fallback was called."); };
+  view.copy.dispatchEvent(new Event("click"));
+  await new Promise(setImmediate);
+  assert.equal(view.elements.get("[data-order-fallback]").hidden, true);
+  assert.doesNotMatch(new URL(view.whatsapp.href).searchParams.get("text"), /Cédula|registro manual/);
+  assert.equal(view.copyLabel.textContent, "Copiar");
+  assert.match(view.elements.get("[data-copy-status]").textContent, /cópialo manualmente/);
+});
+
+test("confirmation explains manual copy when the Clipboard API is unavailable", async () => {
+  const context = setup();
+  global.fetch = async (_url, options) => {
+    const order = JSON.parse(options.body);
+    return { ok: true, json: async () => ({ ok: true, orderId: order.orderId }) };
+  };
+  await context.service.createConsolidatedOrder();
+  Object.defineProperty(global.navigator, "clipboard", {
+    configurable: true, value: undefined
+  });
+  const view = renderConfirmation(context, "account-123");
+  view.copy.dispatchEvent(new Event("click"));
+  await new Promise(setImmediate);
+  assert.equal(view.copyLabel.textContent, "Copiar");
+  assert.match(view.elements.get("[data-copy-status]").textContent, /cópialo manualmente/);
+});
+
+test("confirmation without an active order shows the empty state only", () => {
+  const context = setup();
+  const view = renderConfirmation(context);
+  assert.equal(view.orderView.hidden, true);
+  assert.equal(view.emptyView.hidden, false);
+});
+
+test("confirmation fails softly when required receipt markup is missing", async () => {
+  const context = setup();
+  global.fetch = async () => ({ ok: false, json: async () => ({ ok: false }) });
+  await context.service.createConsolidatedOrder();
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    const view = renderConfirmation(context, "3001234567", "[data-order-total]");
+    assert.equal(view.orderView.hidden, true);
+    assert.equal(view.emptyView.hidden, true);
+    assert.equal(view.errorView.hidden, false);
+  } finally {
+    console.error = originalError;
+  }
 });
 
 function scriptHarness() {

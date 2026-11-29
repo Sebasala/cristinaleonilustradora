@@ -5,6 +5,7 @@ import '@styles/global.scss';
 interface Props {
 	title: string;
 	description: string;
+	robots?: string;
 	structuredData?: Record<string, unknown>;
 	og?: {
 		title?: string;
@@ -28,6 +29,7 @@ interface Props {
 const {
 	title,
 	description,
+	robots = "index, follow",
 	structuredData,
 	og: providedOg = {},
 	geo: providedGeo = {},
@@ -71,7 +73,7 @@ const ogImageUrl = new URL(og?.image ?? "", imageBaseUrl).toString();
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonicalUrl} />
-		<meta name="robots" content="index, follow" />
+		<meta name="robots" content={robots} />
 		<meta name="author" content={artistName} />
 		{structuredData && (
 			<script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
