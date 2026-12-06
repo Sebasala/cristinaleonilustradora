@@ -1,5 +1,6 @@
 ---
 import CalendarHero from "@components/calendar/CalendarHero.astro";
+import AuthorTrustBlock from "@components/calendar/AuthorTrustBlock.astro";
 import Checkout from "@components/checkout/Checkout.astro";
 import ProductSpecs from "@components/sections/ProductSpecs.astro";
 import { artistProfile, siteLanguage, siteUrl, websiteSchema } from "@config";
@@ -64,6 +65,8 @@ const og = {
 		<CalendarHero />
 
 		<ProductSpecs />
+
+		<AuthorTrustBlock />
 
 		<Checkout />
 	</main>
