@@ -1,0 +1,93 @@
+---
+import cristina from "@assets/bio/cristina.jpeg";
+import { authorTrustContent } from "@data/calendarContent";
+import { Image } from "astro:assets";
+
+const { imageAlt, eyebrow, title, role, bio, highlights } = authorTrustContent;
+---
+
+<section class="author-trust" aria-labelledby="author-trust-title">
+	<div class="author-trust__media">
+		<Image
+			class="author-trust__image"
+			src={cristina}
+			alt={imageAlt}
+			widths={[320, 640, 960, 1080]}
+			sizes="(min-width: 760px) 320px, (min-width: 544px) 496px, calc(100vw - 3rem)"
+			format="webp"
+			quality={60}
+			loading="lazy"
+			decoding="async"
+		/>
+	</div>
+	<div class="author-trust__content">
+		<p class="author-trust__eyebrow">{eyebrow}</p>
+		<h2 id="author-trust-title" class="author-trust__title">
+			{title}
+		</h2>
+		<p class="author-trust__role">{role}</p>
+		<p class="author-trust__bio">{bio}</p>
+		<ul class="author-trust__highlights">
+			{highlights.map((highlight) => (
+				<li class="author-trust__highlight-item">{highlight}</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<style lang="scss">
+	@use "../../styles/base/breakpoints" as *;
+
+	.author-trust {
+		display: grid;
+		gap: var(--space);
+	}
+
+	.author-trust__media {
+		width: 100%;
+	}
+
+	.author-trust__image {
+		width: 100%;
+		height: auto;
+		border-radius: var(--space);
+	}
+
+	.author-trust__eyebrow {
+		margin-bottom: 0;
+	}
+
+	.author-trust__title {
+		margin-bottom: 0;
+	}
+
+	.author-trust__role {
+		margin-bottom: var(--space);
+	}
+
+	.author-trust__highlights {
+		margin: 0;
+	}
+
+	.author-trust__highlight-item {
+		margin: 0 0 var(--space-half);
+	}
+
+	.author-trust__highlight-item:last-child {
+		margin-bottom: 0;
+	}
+
+	@media screen and (min-width: $breakpoint-tablet) {
+		.author-trust {
+			grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+			align-items: center;
+			gap: var(--space-2);
+		}
+	}
+
+	@media screen and (min-width: $breakpoint-desktop) {
+		.author-trust__image {
+			height: calc(14 * var(--space));
+		}
+	}
+</style>
