@@ -1,3 +1,17 @@
+export const authorTrustContent = {
+  imageAlt: "Cristina León dibujando en su estudio",
+  eyebrow: "La artista detrás del calendario",
+  title: "Cristina León",
+  role: "Artista plástica e ilustradora colombiana",
+  bio: "Formada en Bogotá y Barcelona, Cristina plasma en su obra su amor por los animales y la naturaleza para invitar a una mirada más consciente sobre nuestro entorno. Su trazo —presente en libros de Editorial Visor y exposiciones en Colombia y España— da vida a esta edición de colección.",
+  highlights: [
+    "Arte y conciencia ambiental",
+    "Exposiciones en Bogotá y Barcelona",
+    "EINA · Uniandes · U. El Bosque",
+  ],
+} as const;
+
+// TODO: Analizar si sería conveniente dividir el contenido en varias constantes para importar en cada componente solo el contenido requerido.
 const calendarContent = {
   metadata: {
     title:
