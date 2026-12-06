@@ -1,54 +1,64 @@
 ---
-import CalendarHero from '@components/calendar/CalendarHero.astro';
-import Checkout from '@components/checkout/Checkout.astro';
-import ProductSpecs from '@components/sections/ProductSpecs.astro';
-import { artistProfile, siteLanguage, siteUrl, websiteSchema } from '@config';
-import calendarContent from '@data/calendarContent';
-import { calendarVariants } from '@data/calendarVariants';
-import Layout from '@layouts/Layout.astro';
-import { getImage } from 'astro:assets';
+import CalendarHero from "@components/calendar/CalendarHero.astro";
+import Checkout from "@components/checkout/Checkout.astro";
+import ProductSpecs from "@components/sections/ProductSpecs.astro";
+import { artistProfile, siteLanguage, siteUrl, websiteSchema } from "@config";
+import calendarContent from "@data/calendarContent";
+import { calendarVariants } from "@data/calendarVariants";
+import Layout from "@layouts/Layout.astro";
+import { getImage } from "astro:assets";
 
 const { metadata, product } = calendarContent;
 const { title, description, path: url } = metadata;
 
 const structuredData = {
-	'@context': 'https://schema.org',
-	'@graph': [
+	"@context": "https://schema.org",
+	"@graph": [
 		{ ...websiteSchema },
 		{ ...artistProfile },
 		{
-			'@type': 'Product',
-			'@id': `${siteUrl}/calendar#product`,
+			"@type": "Product",
+			"@id": `${siteUrl}/calendar#product`,
 			name: product.name,
 			description,
 			inLanguage: siteLanguage,
 			brand: {
-				'@type': 'Person',
-				name: product.brand,
+				"@type": "Person",
+				name: product.brand
 			},
 			offers: Object.values(calendarVariants).map((variant) => ({
-				'@type': 'Offer',
+				"@type": "Offer",
 				price: String(variant.priceCOP),
-				priceCurrency: 'COP',
-				itemCondition: 'https://schema.org/NewCondition',
-				availability: 'https://schema.org/PreOrder',
+				priceCurrency: "COP",
+				itemCondition: "https://schema.org/NewCondition",
+				availability: "https://schema.org/PreOrder",
 				url: `${siteUrl}/calendar#${variant.id}`,
-				name: variant.name,
-			})),
-		},
-	],
+				name: variant.name
+			}))
+		}
+	]
 };
 
-const ogImage = await getImage({ src: calendarVariants['desk-2027'].imageAsset, width: 1200, format: 'jpg' });
+const ogImage = await getImage({
+	src: calendarVariants["desk-2027"].imageAsset,
+	width: 1200,
+	format: "jpg"
+});
 const og = {
 	title,
 	description,
 	image: ogImage.src,
-	imageAlt: metadata.ogImageAlt,
+	imageAlt: metadata.ogImageAlt
 };
 ---
 
-<Layout title={title} description={description} url={url} og={og} structuredData={structuredData}>
+<Layout
+	title={title}
+	description={description}
+	url={url}
+	og={og}
+	structuredData={structuredData}
+>
 	<main class="calendar-page">
 		<!-- Hero Principal de Venta Directa -->
 		<CalendarHero />
@@ -73,5 +83,4 @@ const og = {
 			max-width: var(--max-width-3);
 		}
 	}
-
 </style>
