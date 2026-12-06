@@ -6,7 +6,16 @@ import ShippingDestination from "@components/checkout/ShippingDestination.astro"
 import calendarContent from "@data/calendarContent";
 import { calendarVariantsList } from "@data/calendarVariants";
 
-const { checkout } = calendarContent;
+const {
+	checkout: {
+		title,
+		subtitle,
+		shippingCosts,
+		continueLabel,
+		contingencyMessage,
+		contingencyContinueLabel
+	}
+} = calendarContent;
 ---
 
 <section
@@ -16,9 +25,9 @@ const { checkout } = calendarContent;
 >
 	<header class="checkout-header">
 		<h2 id="checkout-title" class="checkout-title">
-			{checkout.title}
+			{title}
 		</h2>
-		<p class="checkout-subtitle">{checkout.subtitle}</p>
+		<p class="checkout-subtitle">{subtitle}</p>
 	</header>
 	<div class="checkout-card">
 		<fieldset class="checkout-fields" data-checkout-fields>
@@ -31,6 +40,7 @@ const { checkout } = calendarContent;
 				</div>
 				<QuantitySelector />
 			</div>
+			<p class="free-shipping-copy">{shippingCosts}</p>
 			<form class="checkout-form" novalidate data-checkout-form>
 				<ShippingDestination />
 				<CustomerContactForm />
@@ -41,17 +51,17 @@ const { checkout } = calendarContent;
 						type="submit"
 						aria-busy="false"
 					>
-						{checkout.continueLabel}
+						{continueLabel}
 					</button>
 					<p class="submit-status" role="status" data-order-status></p>
 					<div class="checkout-contingency" data-order-contingency hidden>
-						<p>{checkout.contingencyMessage}</p>
+						<p>{contingencyMessage}</p>
 						<button
 							class="button button-secondary checkout-contingency__continue"
 							type="button"
 							data-order-continue
 						>
-							{checkout.contingencyContinueLabel}
+							{contingencyContinueLabel}
 						</button>
 					</div>
 				</div>
@@ -316,6 +326,10 @@ const { checkout } = calendarContent;
 	.calendar-checkout-selector {
 		container-type: inline-size;
 		max-width: 377px;
+	}
+
+	.free-shipping-copy {
+		margin: var(--space) 0;
 	}
 
 	.checkout-form {

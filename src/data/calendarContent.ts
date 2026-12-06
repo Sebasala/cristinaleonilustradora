@@ -15,10 +15,10 @@ const calendarContent = {
     ariaLabels: {
       trust: "Garantías de compra",
     },
-    badges: ["Edición Limitada", "Ilustraciones Originales"],
-    eyebrow: "Ilustraciones de Cristina León",
+    badges: ["Edición Limitada 2027", "Ya impreso y listo para envío"],
+    eyebrow: "Dale espacio a tu vida",
     title: "Calendario 2027",
-    subtitle: "Ilustración Poética & Fauna Ilustrada",
+    subtitle: "Ilustraciones de Cristina León",
     intro:
       "Doce meses ilustrados que celebran la biodiversidad y la calma visual. Impreso sobre papel ecológico de alto gramaje para acompañar y vestir tus espacios día a día.",
     selectorLabel: "Formato:",
@@ -55,10 +55,9 @@ const calendarContent = {
       useLabel: "Uso ideal",
     },
     paper: {
-      title: "Papel para tus ilustraciones",
+      title: "Papel",
       description:
         "Papel ecológico de alto gramaje, descrito para acompañar las ilustraciones del calendario.",
-      note: "La composición exacta y el comportamiento con cada instrumento de escritura pueden confirmarse antes de la compra.",
     },
   },
   checkout: {
@@ -67,7 +66,7 @@ const calendarContent = {
       "Completa tus datos para confirmar tu pedido. Te contactaremos vía WhatsApp para coordinar el despacho seguro a tu dirección.",
     destinationTitle: "Datos de envío",
     shippingCosts:
-      "Envíos gratis a partir de 3 unidades. Para 2 unidades o menos, aplica costo de envío según la ubicación.",
+      "Edición de colección hasta agotar existencias (no reimprimimos). ¡Pide 3 o más para regalar y el envío va por nuestra cuenta!",
     shippingDestination: {
       departmentLabel: "Departamento",
       departmentPlaceholder: "Selecciona un departamento",

@@ -1,6 +1,6 @@
 ---
-import calendarContent from '@data/calendarContent';
-import { calendarVariantsList } from '@data/calendarVariants';
+import calendarContent from "@data/calendarContent";
+import { calendarVariantsList } from "@data/calendarVariants";
 
 const { productSpecs } = calendarContent;
 const { comparison, paper } = productSpecs;
@@ -18,36 +18,50 @@ const { comparison, paper } = productSpecs;
 			<caption>{comparison.title}</caption>
 			<thead>
 				<tr>
-					<th scope="col" class="format-label">{comparison.formatLabel}</th>
-					{calendarVariantsList.map((variant) => <th scope="col">{variant.shortName}</th>)}
+					<th scope="col" class="format-label">
+						{comparison.formatLabel}
+					</th>
+					{calendarVariantsList.map((variant) => (
+						<th scope="col">{variant.shortName}</th>
+					))}
 				</tr>
 			</thead>
 			<tbody>
 				<tr>
 					<th scope="row">{comparison.dimensionsLabel}</th>
-					{calendarVariantsList.map((variant) => <td>{variant.dimensions}</td>)}
+					{calendarVariantsList.map((variant) => (
+						<td>{variant.dimensions}</td>
+					))}
 				</tr>
 				<tr>
 					<th scope="row">{comparison.supportLabel}</th>
-					{calendarVariantsList.map((variant) => <td>{variant.base}</td>)}
+					{calendarVariantsList.map((variant) => (
+						<td>{variant.base}</td>
+					))}
 				</tr>
 				<tr>
 					<th scope="row">{comparison.useLabel}</th>
-					{calendarVariantsList.map((variant) => <td>{variant.idealUse}</td>)}
+					{calendarVariantsList.map((variant) => (
+						<td>{variant.idealUse}</td>
+					))}
 				</tr>
 			</tbody>
 		</table>
 
 		<div class="product-specs__details">
 			<article class="product-specs__detail">
-				<svg class="product-specs__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+				<svg
+					class="product-specs__icon"
+					viewBox="0 0 24 24"
+					fill="none"
+					aria-hidden="true"
+				>
 					<path d="M5 3.75h10l4 4v12.5H5V3.75Z" />
 					<path d="M15 3.75v4h4M8 12h8M8 15.5h8" />
 				</svg>
 				<div>
 					<h3>{paper.title}</h3>
 					<p>{paper.description}</p>
-					<p class="product-specs__note">{paper.note}</p>
 				</div>
 			</article>
 		</div>
