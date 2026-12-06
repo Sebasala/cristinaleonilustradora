@@ -1,9 +1,11 @@
 ---
-import ShippingAddress from '@components/checkout/ShippingAddress.astro';
-import ShippingLocation from '@components/checkout/ShippingLocation.astro';
-import calendarContent from '@data/calendarContent';
+import ShippingAddress from "@components/checkout/ShippingAddress.astro";
+import ShippingLocation from "@components/checkout/ShippingLocation.astro";
+import calendarContent from "@data/calendarContent";
 
-const { checkout: { shippingDestination, destinationTitle } } = calendarContent;
+const {
+	checkout: { shippingDestination, destinationTitle }
+} = calendarContent;
 ---
 
 <section
@@ -17,7 +19,6 @@ const { checkout: { shippingDestination, destinationTitle } } = calendarContent;
 	<ShippingAddress />
 
 	<div class="totals-container">
-		<p class="shipping-costs">{ calendarContent.checkout.shippingCosts }</p>
 		<dl class="order-totals" aria-live="polite">
 			<div class="total-row">
 				<dt>{shippingDestination.subtotalLabel}</dt>
@@ -36,24 +37,37 @@ const { checkout: { shippingDestination, destinationTitle } } = calendarContent;
 </section>
 
 <script>
-	import { formatCOP } from '@data/calendarVariants';
-import { $grandTotal, $itemQuantity, $shippingCost, $subtotal } from '@stores/orderStore';
+	import { formatCOP } from "@data/calendarVariants";
+	import {
+		$grandTotal,
+		$itemQuantity,
+		$shippingCost,
+		$subtotal
+	} from "@stores/orderStore";
 
-	const root = document.querySelector<HTMLElement>('[data-shipping-destination]');
-	const subtotalOutput = root?.querySelector<HTMLElement>('[data-subtotal]');
-	const shippingOutput = root?.querySelector<HTMLElement>('[data-shipping-cost]');
-	const grandTotalOutput = root?.querySelector<HTMLElement>('[data-grand-total]');
+	const root = document.querySelector<HTMLElement>(
+		"[data-shipping-destination]"
+	);
+	const subtotalOutput = root?.querySelector<HTMLElement>("[data-subtotal]");
+	const shippingOutput = root?.querySelector<HTMLElement>(
+		"[data-shipping-cost]"
+	);
+	const grandTotalOutput =
+		root?.querySelector<HTMLElement>("[data-grand-total]");
 	const freeShippingLabel = root?.dataset.freeShippingLabel;
 
-	if (subtotalOutput && shippingOutput && grandTotalOutput && freeShippingLabel !== undefined) {
+	if (
+		subtotalOutput &&
+		shippingOutput &&
+		grandTotalOutput &&
+		freeShippingLabel !== undefined
+	) {
 		const renderTotals = (): void => {
 			const quantity = $itemQuantity.get();
 
 			subtotalOutput.textContent = formatCOP($subtotal.get());
 			shippingOutput.textContent =
-				quantity >= 3
-					? freeShippingLabel
-					: formatCOP($shippingCost.get());
+				quantity >= 3 ? freeShippingLabel : formatCOP($shippingCost.get());
 			grandTotalOutput.textContent = formatCOP($grandTotal.get());
 		};
 
@@ -66,10 +80,6 @@ import { $grandTotal, $itemQuantity, $shippingCost, $subtotal } from '@stores/or
 
 <style lang="scss">
 	@use "../../styles/base/breakpoints" as *;
-
-	.shipping-costs {
-		margin: var(--space) 0;
-	}
 
 	.shipping-destination {
 		margin: var(--space-2) 0 0;
@@ -92,7 +102,6 @@ import { $grandTotal, $itemQuantity, $shippingCost, $subtotal } from '@stores/or
 		line-height: var(--space);
 		opacity: var(--opacity-high);
 
-
 		dd {
 			margin: 0;
 			text-align: right;
@@ -102,7 +111,7 @@ import { $grandTotal, $itemQuantity, $shippingCost, $subtotal } from '@stores/or
 	.total-row-grand {
 		padding-top: var(--space);
 		border-top: 1px solid var(--color-accent);
-		font-size: var(--font-size-2)
+		font-size: var(--font-size-2);
 	}
 
 	.shipping-provisional {
@@ -124,15 +133,10 @@ import { $grandTotal, $itemQuantity, $shippingCost, $subtotal } from '@stores/or
 			margin-top: var(--space-2);
 		}
 
-		.shipping-costs {
-			width: 50%;
-		}
-
 		.order-totals {
 			margin: 0;
 			width: 50%;
 			max-width: 500px;
 		}
-		
 	}
 </style>
