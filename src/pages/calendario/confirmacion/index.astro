@@ -1,6 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
-import calendarContent from "@data/calendarContent";
+import { confirmationContent } from "@data/calendarContent";
 import {
 	buildWhatsAppSupportUrl,
 	normalizeWhatsAppNumber
@@ -16,7 +16,7 @@ if (!whatsappNumber) {
 }
 
 const holder = import.meta.env.PUBLIC_PAYMENT_HOLDER?.trim();
-const { confirmation } = calendarContent;
+const confirmation = confirmationContent;
 const paymentMethods = [
 	{
 		name: confirmation.methods.nequi,
@@ -178,11 +178,11 @@ const supportUrl = buildWhatsAppSupportUrl(whatsappNumber);
 
 <script>
 	import { calendarVariants, formatCOP } from "@data/calendarVariants";
-	import calendarContent from "@data/calendarContent";
+	import { confirmationContent } from "@data/calendarContent";
 	import { $currentOrder, clearCurrentOrder } from "@stores/currentOrder";
 	import { buildWhatsAppOrderUrl } from "../../../config/payment";
 
-	const { confirmation } = calendarContent;
+	const confirmation = confirmationContent;
 	const root = document.querySelector<HTMLElement>("[data-confirmation]");
 	const orderView = root?.querySelector<HTMLElement>(
 		"[data-confirmation-order]"
