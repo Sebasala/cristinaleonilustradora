@@ -1,46 +1,53 @@
 ---
-import calendarContent from '@data/calendarContent';
+import { calendarContent } from "@data/calendarContent";
 import {
-DEFAULT_VARIANT_ID,
-type CalendarVariant,
-} from '@data/calendarVariants';
+	DEFAULT_VARIANT_ID,
+	type CalendarVariant
+} from "@data/calendarVariants";
 
 interface Props {
 	idPrefix: string;
 	variants: CalendarVariant[];
 }
 
-const { idPrefix = 'checkout', variants } = Astro.props;
+const { idPrefix = "checkout", variants } = Astro.props;
 const { hero } = calendarContent;
 ---
 
 <div class="selector-wrapper" data-variant-selector>
-	<div class="selector-label" id={`${idPrefix}-label`}>{hero.selectorLabel}</div>
-	<div class="variant-tabs" role="radiogroup" aria-labelledby={`${idPrefix}-label`}>
-		{
-			variants.map((variant) => {
-				const isDefault = variant.id === DEFAULT_VARIANT_ID;
-				return (
-					<button
-						type="button"
-						role="radio"
-						id={`${idPrefix}-${variant.id}`}
-						class={`variant-pill ${isDefault ? 'is-active' : ''}`}
-						data-variant-id={variant.id}
-						aria-checked={isDefault ? 'true' : 'false'}
-						tabindex={isDefault ? 0 : -1}
-					>
-						<span class="pill-text">{variant.shortName}</span>
-					</button>
-				);
-			})
-		}
+	<div class="selector-label" id={`${idPrefix}-label`}>
+		{hero.selectorLabel}
+	</div>
+	<div
+		class="variant-tabs"
+		role="radiogroup"
+		aria-labelledby={`${idPrefix}-label`}
+	>
+		{variants.map((variant) => {
+			const isDefault = variant.id === DEFAULT_VARIANT_ID;
+			return (
+				<button
+					type="button"
+					role="radio"
+					id={`${idPrefix}-${variant.id}`}
+					class={`variant-pill ${isDefault ? "is-active" : ""}`}
+					data-variant-id={variant.id}
+					aria-checked={isDefault ? "true" : "false"}
+					tabindex={isDefault ? 0 : -1}
+				>
+					<span class="pill-text">{variant.shortName}</span>
+				</button>
+			);
+		})}
 	</div>
 </div>
 
 <script>
-import { calendarVariants, type CalendarVariantId } from '@data/calendarVariants';
-import { selectedVariant, setSelectedVariant } from '@stores/cartStore';
+	import {
+		calendarVariants,
+		type CalendarVariantId
+	} from "@data/calendarVariants";
+	import { selectedVariant, setSelectedVariant } from "@stores/cartStore";
 
 	const getVariantId = (tab: HTMLButtonElement): CalendarVariantId | null => {
 		const variantId = tab.dataset.variantId;
@@ -49,33 +56,39 @@ import { selectedVariant, setSelectedVariant } from '@stores/cartStore';
 			: null;
 	};
 
-	const selectors = document.querySelectorAll<HTMLElement>('[data-variant-selector]');
+	const selectors = document.querySelectorAll<HTMLElement>(
+		"[data-variant-selector]"
+	);
 
 	const updateSelectors = (variantId: CalendarVariantId): void => {
 		selectors.forEach((selector) => {
-			selector.querySelectorAll<HTMLButtonElement>('[data-variant-id]').forEach((tab) => {
-				const isSelected = tab.dataset.variantId === variantId;
-				tab.classList.toggle('is-active', isSelected);
-				tab.setAttribute('aria-checked', String(isSelected));
-				tab.tabIndex = isSelected ? 0 : -1;
-			});
+			selector
+				.querySelectorAll<HTMLButtonElement>("[data-variant-id]")
+				.forEach((tab) => {
+					const isSelected = tab.dataset.variantId === variantId;
+					tab.classList.toggle("is-active", isSelected);
+					tab.setAttribute("aria-checked", String(isSelected));
+					tab.tabIndex = isSelected ? 0 : -1;
+				});
 		});
 	};
 
 	selectors.forEach((selector) => {
-		const tabs = Array.from(selector.querySelectorAll<HTMLButtonElement>('[data-variant-id]'));
+		const tabs = Array.from(
+			selector.querySelectorAll<HTMLButtonElement>("[data-variant-id]")
+		);
 
 		tabs.forEach((tab, index) => {
-			tab.addEventListener('click', () => {
+			tab.addEventListener("click", () => {
 				const variantId = getVariantId(tab);
 				if (variantId) setSelectedVariant(variantId);
 			});
 
-			tab.addEventListener('keydown', (event: KeyboardEvent) => {
+			tab.addEventListener("keydown", (event: KeyboardEvent) => {
 				let targetIndex = -1;
-				if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+				if (event.key === "ArrowRight" || event.key === "ArrowDown") {
 					targetIndex = (index + 1) % tabs.length;
-				} else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+				} else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
 					targetIndex = (index - 1 + tabs.length) % tabs.length;
 				}
 

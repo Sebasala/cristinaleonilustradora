@@ -1,13 +1,13 @@
 ---
-import calendarContent from '@data/calendarContent';
+import { calendarContent } from "@data/calendarContent";
 import {
-calendarVariants,
-calendarVariantsList,
-DEFAULT_VARIANT_ID,
-formatCOP,
-} from '@data/calendarVariants';
-import CalendarVariantSelector from './CalendarVariantSelector.astro';
-import HeroMediaSlider from './HeroMediaSlider.astro';
+	calendarVariants,
+	calendarVariantsList,
+	DEFAULT_VARIANT_ID,
+	formatCOP
+} from "@data/calendarVariants";
+import CalendarVariantSelector from "./CalendarVariantSelector.astro";
+import HeroMediaSlider from "./HeroMediaSlider.astro";
 
 const defaultVariant = calendarVariants[DEFAULT_VARIANT_ID];
 const { hero } = calendarContent;
@@ -15,7 +15,10 @@ const { hero } = calendarContent;
 
 <section class="calendar-hero" aria-labelledby="calendar-hero-title">
 	<div class="calendar-hero__container">
-		<div class="calendar-hero__media" aria-label="Visor de fotografía del calendario">
+		<div
+			class="calendar-hero__media"
+			aria-label="Visor de fotografía del calendario"
+		>
 			<div class="viewer-frame">
 				<div class="viewer-aspect-box">
 					<HeroMediaSlider />
@@ -30,7 +33,9 @@ const { hero } = calendarContent;
 		</div>
 		<div class="calendar-hero__content">
 			<div class="hero-badges">
-				{hero.badges.map((badge) => <span class="badge">{badge}</span>)}
+				{hero.badges.map((badge) => (
+					<span class="badge">{badge}</span>
+				))}
 			</div>
 
 			<header class="hero-header">
@@ -53,16 +58,20 @@ const { hero } = calendarContent;
 				<dl class="specs-list">
 					<div class="spec-item">
 						<dt class="spec-term">{hero.specs.dimensions}</dt>
-						<dd class="spec-desc" data-spec="dimensions">{defaultVariant.dimensions}</dd>
+						<dd class="spec-desc" data-spec="dimensions">
+							{defaultVariant.dimensions}
+						</dd>
 					</div>
 
 					<div
 						class="spec-item spec-item--base"
 						data-spec="base-container"
-						style={defaultVariant.base ? '' : 'display: none;'}
+						style={defaultVariant.base ? "" : "display: none;"}
 					>
 						<dt class="spec-term">{hero.specs.base}</dt>
-						<dd class="spec-desc" data-spec="base">{defaultVariant.base || ''}</dd>
+						<dd class="spec-desc" data-spec="base">
+							{defaultVariant.base || ""}
+						</dd>
 					</div>
 
 					<div class="spec-item">
@@ -102,7 +111,7 @@ const { hero } = calendarContent;
 							stroke-linejoin="round"
 							aria-hidden="true"
 						>
-							{item.icon === 'shield' ? (
+							{item.icon === "shield" ? (
 								<>
 									<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
 									<path d="m9 12 2 2 4-4" />
@@ -129,19 +138,25 @@ const { hero } = calendarContent;
 </section>
 
 <script>
-import { calendarVariants, formatCOP, type CalendarVariantId } from '@data/calendarVariants';
-import { selectedVariant } from '@stores/cartStore';
+	import {
+		calendarVariants,
+		formatCOP,
+		type CalendarVariantId
+	} from "@data/calendarVariants";
+	import { selectedVariant } from "@stores/cartStore";
 
 	const initCalendarHero = () => {
-		const root = document.querySelector<HTMLElement>('.calendar-hero');
+		const root = document.querySelector<HTMLElement>(".calendar-hero");
 		if (!root) return;
 
 		const specBadge = root.querySelector<HTMLElement>('[data-spec="badge"]');
-		const specsPanel = root.querySelector<HTMLElement>('#variant-specs-panel');
-		const specDimensions = root.querySelector<HTMLElement>('[data-spec="dimensions"]');
+		const specsPanel = root.querySelector<HTMLElement>("#variant-specs-panel");
+		const specDimensions = root.querySelector<HTMLElement>(
+			'[data-spec="dimensions"]'
+		);
 		const specBase = root.querySelector<HTMLElement>('[data-spec="base"]');
 		const specPrice = root.querySelector<HTMLElement>('[data-spec="price"]');
-		const ctaBtn = root.querySelector<HTMLAnchorElement>('#hero-cta-btn');
+		const ctaBtn = root.querySelector<HTMLAnchorElement>("#hero-cta-btn");
 
 		// Actualiza el DOM según la variante activa
 		const updateUI = (variantId: CalendarVariantId) => {
@@ -149,7 +164,7 @@ import { selectedVariant } from '@stores/cartStore';
 			if (!variant) return;
 
 			// Actualizar especificaciones
-			specsPanel?.setAttribute('aria-labelledby', `hero-variant-${variantId}`);
+			specsPanel?.setAttribute("aria-labelledby", `hero-variant-${variantId}`);
 			if (specBadge) specBadge.textContent = variant.badge;
 			if (specDimensions) specDimensions.textContent = variant.dimensions;
 			if (specBase) specBase.textContent = variant.base;
@@ -158,17 +173,16 @@ import { selectedVariant } from '@stores/cartStore';
 			if (specPrice) {
 				specPrice.textContent = formatCOP(variant.priceCOP);
 			}
-
 		};
 
 		// Smooth scroll al pulsar el botón CTA si existe #checkout en la página
 		if (ctaBtn) {
-			ctaBtn.addEventListener('click', (e) => {
-				const target = document.querySelector('#checkout');
+			ctaBtn.addEventListener("click", (e) => {
+				const target = document.querySelector("#checkout");
 				if (target) {
 					e.preventDefault();
-					target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-					history.pushState(null, '', '#checkout');
+					target.scrollIntoView({ behavior: "smooth", block: "start" });
+					history.pushState(null, "", "#checkout");
 				}
 			});
 		}
@@ -246,7 +260,6 @@ import { selectedVariant } from '@stores/cartStore';
 		line-height: var(--space);
 	}
 	.spec-term {
-		
 		opacity: var(--opacity-high);
 	}
 
@@ -320,7 +333,6 @@ import { selectedVariant } from '@stores/cartStore';
 	.trust-icon {
 		display: inline-block;
 	}
-
 
 	@media (min-width: $breakpoint-mobile) {
 		.price-container {

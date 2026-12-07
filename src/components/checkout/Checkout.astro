@@ -3,7 +3,7 @@ import CalendarVariantSelector from "@components/calendar/CalendarVariantSelecto
 import QuantitySelector from "@components/calendar/QuantitySelector.astro";
 import CustomerContactForm from "@components/checkout/CustomerContactForm.astro";
 import ShippingDestination from "@components/checkout/ShippingDestination.astro";
-import calendarContent from "@data/calendarContent";
+import { calendarContent } from "@data/calendarContent";
 import { calendarVariantsList } from "@data/calendarVariants";
 
 const {
@@ -86,7 +86,7 @@ const {
 		ensureCurrentOrderPersisted
 	} from "@stores/currentOrder";
 	import type { OrderReceipt } from "@stores/currentOrder";
-	import calendarContent from "@data/calendarContent";
+	import { checkoutContent } from "@data/calendarContent";
 	import {
 		createConsolidatedOrder,
 		isCurrentOrderForCheckout
@@ -125,7 +125,7 @@ const {
 			orderChangedSyncedMessage,
 			orderErrorMessage,
 			orderStorageErrorMessage
-		} = calendarContent.checkout;
+		} = checkoutContent;
 		let submitting = false;
 		let navigating = false;
 		const failureKey = "calendar-order-failures";
