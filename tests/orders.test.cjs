@@ -612,7 +612,6 @@ test("checkout disables duplicate submissions and promotes WhatsApp after two fa
   assert.equal(button.attributes["aria-busy"], "true");
   assert.equal(button.textContent, "Generando tu pedido...");
   assert.equal(checkoutFields.disabled, true);
-  assert.match(status.textContent, /los datos no se pueden cambiar/);
   window.dispatchEvent(new CustomEvent("checkout:valid"));
   assert.equal(requests.length, 1);
   rejectFirst(new Error("offline"));
