@@ -1,6 +1,6 @@
 ---
-import ShippingAddress from "@components/checkout/ShippingAddress.astro";
-import ShippingLocation from "@components/checkout/ShippingLocation.astro";
+import ShippingAddress from "@components/calendar/checkout/ShippingAddress.astro";
+import ShippingLocation from "@components/calendar/checkout/ShippingLocation.astro";
 import { calendarContent } from "@data/calendarContent";
 
 const {
@@ -79,7 +79,7 @@ const {
 </script>
 
 <style lang="scss">
-	@use "../../styles/base/breakpoints" as *;
+	@use "../../../styles/base/breakpoints" as *;
 
 	.shipping-destination {
 		margin: var(--space-2) 0 0;
