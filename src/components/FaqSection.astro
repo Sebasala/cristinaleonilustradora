@@ -9,19 +9,21 @@ interface Item {
 interface Props {
 	content: {
 		title: string;
-		items: Item[];
+		subtitle?: string;
+		items: readonly Item[];
 	};
-	image: ImageMetadata;
+	image?: ImageMetadata;
 }
 
 const { content, image } = Astro.props;
-const { title, items } = content;
+const { title, subtitle, items } = content;
 ---
 
-<section class="faq">
-	<Image class="image" src={image} alt="Planta" widths={[150]} />
+<section class:list={["faq", { "faq--no-image": !image }]}>
+	{image && <Image class="image" src={image} alt="Planta" widths={[150]} />}
 	<div class="copy">
 		<h2>{title}</h2>
+		{subtitle && <p class="faq__subtitle">{subtitle}</p>}
 		<div class="faq-list">
 			{items.map((item) => (
 				<details class="faq-item" name="faq">
@@ -30,6 +32,7 @@ const { title, items } = content;
 				</details>
 			))}
 		</div>
+		<slot name="footer" />
 	</div>
 </section>
 
@@ -45,9 +48,8 @@ const { title, items } = content;
 			margin: 120px 0 0;
 		}
 	}
-	
-	.copy {
 
+	.copy {
 		@media screen and (min-width: $breakpoint-tablet) {
 			height: calc(20 * var(--space));
 		}
@@ -73,6 +75,12 @@ const { title, items } = content;
 			line-height: var(--space);
 			list-style: none;
 
+			&:focus-visible {
+				outline: 3px solid var(--color-accent);
+				border-radius: var(--space-half);
+				outline-offset: calc(var(--space-half) - 8px);
+			}
+
 			&::-webkit-details-marker {
 				display: none;
 			}
@@ -89,7 +97,9 @@ const { title, items } = content;
 
 		&::details-content {
 			block-size: 0;
-			transition: block-size 0.2s linear allow-discrete, content-visibility 0.2s linear allow-discrete;
+			transition:
+				block-size 0.2s linear allow-discrete,
+				content-visibility 0.2s linear allow-discrete;
 		}
 	}
 
@@ -97,7 +107,7 @@ const { title, items } = content;
 		summary::after {
 			content: "−";
 		}
-		
+
 		&::details-content {
 			block-size: auto;
 		}
@@ -120,12 +130,28 @@ const { title, items } = content;
 		margin: 0 auto;
 
 		@media screen and (min-width: $breakpoint-tablet) {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 			gap: var(--space-2);
 			align-items: start;
-        }
+		}
+	}
+
+	.faq--no-image {
+		display: block;
+		margin: var(--space-2) auto;
+
+		@media screen and (min-width: $breakpoint-tablet) {
+			margin: calc(4 * var(--space)) auto;
+		}
+
+		.copy,
+		.faq-list {
+			height: auto;
+		}
+
+		.faq__subtitle {
+			margin-bottom: var(--space);
+		}
 	}
 </style>
-
-
