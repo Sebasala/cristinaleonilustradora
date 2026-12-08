@@ -2,15 +2,25 @@
 import CalendarHero from "@components/calendar/CalendarHero.astro";
 import AuthorTrustBlock from "@components/calendar/AuthorTrustBlock.astro";
 import Checkout from "@components/calendar/checkout/Checkout.astro";
+import FaqSection from "@components/FaqSection.astro";
 import ProductSpecs from "@components/sections/ProductSpecs.astro";
 import { artistProfile, siteLanguage, siteUrl, websiteSchema } from "@config";
-import { calendarContent } from "@data/calendarContent";
+import { buildWhatsAppSupportUrl, normalizeWhatsAppNumber } from "../../config/payment";
+import { calendarContent, calendarFaqContent } from "@data/calendarContent";
 import { calendarVariants } from "@data/calendarVariants";
 import Layout from "@layouts/Layout.astro";
 import { getImage } from "astro:assets";
 
 const { metadata, product } = calendarContent;
 const { title, description, path: url } = metadata;
+
+const whatsappNumber = normalizeWhatsAppNumber(import.meta.env.ADMIN_WHATSAPP_PHONE ?? "");
+if (!whatsappNumber) {
+	throw new Error(
+		"Configura ADMIN_WHATSAPP_PHONE con un número de WhatsApp válido para generar /calendario."
+	);
+}
+const whatsappUrl = buildWhatsAppSupportUrl(whatsappNumber);
 
 const structuredData = {
 	"@context": "https://schema.org",
@@ -32,7 +42,7 @@ const structuredData = {
 				price: String(variant.priceCOP),
 				priceCurrency: "COP",
 				itemCondition: "https://schema.org/NewCondition",
-				availability: "https://schema.org/PreOrder",
+				availability: "https://schema.org/InStock",
 				url: `${siteUrl}/calendar#${variant.id}`,
 				name: variant.name
 			}))
@@ -69,6 +79,18 @@ const og = {
 		<AuthorTrustBlock />
 
 		<Checkout />
+
+		<FaqSection content={calendarFaqContent}>
+			<div slot="footer" class="calendar-faq__footer">
+				<p>{calendarFaqContent.closing}</p>
+				<a
+					class="calendar-faq__link"
+					href={whatsappUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>{calendarFaqContent.whatsappLabel}</a>
+			</div>
+		</FaqSection>
 	</main>
 </Layout>
 
@@ -84,6 +106,23 @@ const og = {
 
 		@media screen and (min-width: $breakpoint-desktop) {
 			max-width: var(--max-width-3);
+		}
+	}
+
+	.calendar-faq__footer {
+		margin-top: var(--space-2);
+	}
+
+	.calendar-faq__link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--color-accent);
+		text-decoration: underline;
+
+		&:focus-visible {
+			outline: 3px solid var(--color-accent);
+			outline-offset: 3px;
 		}
 	}
 </style>
