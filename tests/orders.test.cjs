@@ -548,7 +548,7 @@ function setupCheckout(storage) {
 
   const source = fs
     .readFileSync(
-      path.join(root, "src/components/checkout/Checkout.astro"),
+      path.join(root, "src/components/calendar/checkout/Checkout.astro"),
       "utf8",
     )
     .match(/<script>([\s\S]*?)<\/script>/)[1];
@@ -559,7 +559,7 @@ function setupCheckout(storage) {
     },
   }).outputText;
   const localRequire = (specifier) => {
-    if (specifier === "../../services/orderService")
+    if (specifier === "../../../services/orderService")
       return context.load("src/services/orderService.ts");
     if (specifier.startsWith("@stores/"))
       return context.load(`src/stores/${specifier.slice(8)}.ts`);

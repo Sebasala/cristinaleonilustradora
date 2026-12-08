@@ -1,8 +1,8 @@
 ---
 import CalendarVariantSelector from "@components/calendar/CalendarVariantSelector.astro";
 import QuantitySelector from "@components/calendar/QuantitySelector.astro";
-import CustomerContactForm from "@components/checkout/CustomerContactForm.astro";
-import ShippingDestination from "@components/checkout/ShippingDestination.astro";
+import CustomerContactForm from "@components/calendar/checkout/CustomerContactForm.astro";
+import ShippingDestination from "@components/calendar/checkout/ShippingDestination.astro";
 import { calendarContent } from "@data/calendarContent";
 import { calendarVariantsList } from "@data/calendarVariants";
 
@@ -90,7 +90,7 @@ const {
 	import {
 		createConsolidatedOrder,
 		isCurrentOrderForCheckout
-	} from "../../services/orderService";
+	} from "../../../services/orderService";
 
 	const form = document.querySelector<HTMLFormElement>("[data-checkout-form]");
 	const button = form?.querySelector<HTMLButtonElement>("#checkout-submit-btn");
@@ -305,7 +305,7 @@ const {
 </script>
 
 <style lang="scss">
-	@use "../../styles/base/breakpoints" as *;
+	@use "../../../styles/base/breakpoints" as *;
 
 	.checkout-header {
 		max-width: var(--max-width-2);
