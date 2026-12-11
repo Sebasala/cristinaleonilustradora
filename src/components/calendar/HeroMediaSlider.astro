@@ -1,9 +1,24 @@
 ---
-import { Image, getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import deskHero from '@assets/calendar/calendar-desk-hero.jpg';
-import wallHero from '@assets/calendar/calendar-wall-hero.jpg';
-import { calendarVariants, DEFAULT_VARIANT_ID, type CalendarVariantId } from '@data/calendarVariants';
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import deskHero from "@assets/calendar/escritorio.jpeg";
+import deskHero1 from "@assets/calendar/escritorio1.jpeg";
+import deskHero2 from "@assets/calendar/escritorio2.jpeg";
+import deskHero3 from "@assets/calendar/escritorio3.jpeg";
+import deskHero4 from "@assets/calendar/escritorio4.jpeg";
+import wallHero from "@assets/calendar/pared.jpeg";
+import wallHero1 from "@assets/calendar/pared1.jpeg";
+import wallHero2 from "@assets/calendar/pared2.jpeg";
+import wallHero3 from "@assets/calendar/pared3.jpeg";
+import wallHero4 from "@assets/calendar/pared4.jpeg";
+import wallHero5 from "@assets/calendar/pared5.jpeg";
+import wallHero6 from "@assets/calendar/pared6.jpeg";
+import wallHero7 from "@assets/calendar/pared7.jpeg";
+import wallHero8 from "@assets/calendar/pared8.jpeg";
+import {
+	DEFAULT_VARIANT_ID,
+	type CalendarVariantId
+} from "@data/calendarVariants";
 
 interface Slide {
 	asset: ImageMetadata;
@@ -12,16 +27,66 @@ interface Slide {
 
 // Segunda foto de cada set es un placeholder hasta contar con más fotografías.
 const sets: Record<CalendarVariantId, Slide[]> = {
-	'desk-2027': [
-		{ asset: deskHero, alt: calendarVariants['desk-2027'].alt },
-		{ asset: wallHero, alt: 'Calendario de Escritorio 2027 - detalle de las ilustraciones' },
-		{ asset: deskHero, alt: calendarVariants['desk-2027'].alt },
-		{ asset: wallHero, alt: 'Calendario de Escritorio 2027 - detalle de las ilustraciones' }
+	"desk-2027": [
+		{
+			asset: deskHero,
+			alt: "Calendario de Escritorio 2027 - Portada"
+		},
+		{
+			asset: deskHero1,
+			alt: "Calendario de Escritorio 2027 - Noviembre"
+		},
+		{
+			asset: deskHero2,
+			alt: "Calendario de Escritorio 2027 - Septiembre"
+		},
+		{
+			asset: deskHero3,
+			alt: "Calendario de Escritorio 2027 - Año"
+		},
+		{
+			asset: deskHero4,
+			alt: "Calendario de Escritorio 2027 - Portada"
+		}
 	],
-	'wall-2027': [
-		{ asset: wallHero, alt: calendarVariants['wall-2027'].alt },
-		{ asset: deskHero, alt: 'Calendario de Pared 2027 - detalle de las ilustraciones' },
-	],
+	"wall-2027": [
+		{
+			asset: wallHero,
+			alt: "Calendario de Pared 2027 - Portada"
+		},
+		{
+			asset: wallHero1,
+			alt: "Calendario de Pared 2027 - Noviembre"
+		},
+		{
+			asset: wallHero2,
+			alt: "Calendario de Pared 2027 - Septiembre"
+		},
+		{
+			asset: wallHero3,
+			alt: "Calendario de Pared 2027 - Año"
+		},
+		{
+			asset: wallHero4,
+			alt: "Calendario de Pared 2027 - Portada"
+		},
+		{
+			asset: wallHero5,
+			alt: "Calendario de Pared 2027 - Noviembre"
+		},
+		{
+			asset: wallHero6,
+			alt: "Calendario de Pared 2027 - Septiembre"
+		},
+		{
+			asset: wallHero7,
+			alt: "Calendario de Pared 2027 - Año"
+		},
+		{
+			asset: wallHero8,
+			alt: "Calendario de Pared 2027 - Portada"
+		}
+	]
 };
 
 const variantIds = Object.keys(sets) as CalendarVariantId[];
@@ -32,80 +97,115 @@ const sliders = await Promise.all(
 		slides: await Promise.all(
 			sets[id].map(async (slide) => ({
 				...slide,
-				full: (await getImage({ src: slide.asset, width: 1600, quality: 70 })).src,
+				full: (await getImage({ src: slide.asset, width: 1600, quality: 70 }))
+					.src
 			}))
-		),
+		)
 	}))
 );
 
 const sizes =
-	'(max-width: 320px) 272px, (max-width: 425px) 377px, (max-width: 760px) 496px, (max-width: 1200px) 670px, 594px';
+	"(max-width: 320px) 272px, (max-width: 425px) 377px, (max-width: 760px) 496px, (max-width: 1200px) 670px, 594px";
 
-const prevIcon = 'M15 5l-7 7 7 7';
-const nextIcon = 'M9 5l7 7-7 7';
+const prevIcon = "M15 5l-7 7 7 7";
+const nextIcon = "M9 5l7 7-7 7";
 ---
 
 <div class="hero-slider" data-hero-slider>
-	{
-		sliders.map(({ id, slides }) => {
-			const isDefault = id === DEFAULT_VARIANT_ID;
-			return (
-				<div class="slider" data-slider={id} hidden={!isDefault}>
-					<div class="slider__track" tabindex="0" aria-label="Fotografías del calendario">
-						{slides.map((slide, i) => (
-							<div class="slider__slide" data-index={i} data-full={slide.full}>
-								<Image
-									src={slide.asset}
-									alt={slide.alt}
-									class="slider__img"
-									widths={[272, 377, 496, 594, 670]}
-									sizes={sizes}
-									loading={isDefault && i === 0 ? 'eager' : 'lazy'}
-									fetchpriority={isDefault && i === 0 ? 'high' : undefined}
-									quality={40}
-								/>
-							</div>
-						))}
-					</div>
-
-					<button type="button" class="slider__arrow slider__arrow--prev" aria-label="Imagen anterior">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={prevIcon} /></svg>
-					</button>
-					<button type="button" class="slider__arrow slider__arrow--next" aria-label="Imagen siguiente">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={nextIcon} /></svg>
-					</button>
-
-					<div class="slider-dots">
-						{slides.map((_, i) => (
-							<button
-								type="button"
-								class={`slider-dot ${i === 0 ? 'slider-dot--active' : ''}`}
-								data-index={i}
-								aria-label={`Ir a la imagen ${i + 1}`}
-								aria-current={i === 0 ? 'true' : undefined}
+	{sliders.map(({ id, slides }) => {
+		const isDefault = id === DEFAULT_VARIANT_ID;
+		return (
+			<div class="slider" data-slider={id} hidden={!isDefault}>
+				<div
+					class="slider__track"
+					tabindex="0"
+					aria-label="Fotografías del calendario"
+				>
+					{slides.map((slide, i) => (
+						<div class="slider__slide" data-index={i} data-full={slide.full}>
+							<Image
+								src={slide.asset}
+								alt={slide.alt}
+								class="slider__img"
+								widths={[272, 377, 496, 594, 670]}
+								sizes={sizes}
+								loading={isDefault && i === 0 ? "eager" : "lazy"}
+								fetchpriority={isDefault && i === 0 ? "high" : undefined}
+								quality={40}
 							/>
-						))}
-					</div>
+						</div>
+					))}
 				</div>
-			);
-		})
-	}
+
+				<button
+					type="button"
+					class="slider__arrow slider__arrow--prev"
+					aria-label="Imagen anterior"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d={prevIcon} />
+					</svg>
+				</button>
+				<button
+					type="button"
+					class="slider__arrow slider__arrow--next"
+					aria-label="Imagen siguiente"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d={nextIcon} />
+					</svg>
+				</button>
+
+				<div class="slider-dots">
+					{slides.map((_, i) => (
+						<button
+							type="button"
+							class={`slider-dot ${i === 0 ? "slider-dot--active" : ""}`}
+							data-index={i}
+							aria-label={`Ir a la imagen ${i + 1}`}
+							aria-current={i === 0 ? "true" : undefined}
+						/>
+					))}
+				</div>
+			</div>
+		);
+	})}
 
 	<dialog class="lightbox-dialog" aria-label="Visor ampliado">
 		<div class="lightbox-dialog__content">
 			<button type="button" class="lightbox-dialog__close" aria-label="Cerrar">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M6 6l12 12M18 6L6 18" />
+				</svg>
 			</button>
-			<button type="button" class="slider__arrow slider__arrow--prev lightbox-dialog__nav" aria-label="Imagen anterior">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={prevIcon} /></svg>
+			<button
+				type="button"
+				class="slider__arrow slider__arrow--prev lightbox-dialog__nav"
+				aria-label="Imagen anterior"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d={prevIcon} />
+				</svg>
 			</button>
 			<div class="lightbox-dialog__track">
-				<div class="lightbox-dialog__slide"><img class="lightbox-dialog__img" alt="" draggable="false" /></div>
-				<div class="lightbox-dialog__slide"><img class="lightbox-dialog__img" alt="" draggable="false" /></div>
-				<div class="lightbox-dialog__slide"><img class="lightbox-dialog__img" alt="" draggable="false" /></div>
+				<div class="lightbox-dialog__slide">
+					<img class="lightbox-dialog__img" alt="" draggable="false" />
+				</div>
+				<div class="lightbox-dialog__slide">
+					<img class="lightbox-dialog__img" alt="" draggable="false" />
+				</div>
+				<div class="lightbox-dialog__slide">
+					<img class="lightbox-dialog__img" alt="" draggable="false" />
+				</div>
 			</div>
-			<button type="button" class="slider__arrow slider__arrow--next lightbox-dialog__nav" aria-label="Imagen siguiente">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={nextIcon} /></svg>
+			<button
+				type="button"
+				class="slider__arrow slider__arrow--next lightbox-dialog__nav"
+				aria-label="Imagen siguiente"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d={nextIcon} />
+				</svg>
 			</button>
 			<div class="slider-dots lightbox-dialog__dots"></div>
 		</div>
@@ -113,50 +213,62 @@ const nextIcon = 'M9 5l7 7-7 7';
 </div>
 
 <script>
-	import { selectedVariant as $selectedVariant } from '@stores/cartStore';
+	import { selectedVariant as $selectedVariant } from "@stores/cartStore";
 
-	const root = document.querySelector<HTMLElement>('[data-hero-slider]');
+	const root = document.querySelector<HTMLElement>("[data-hero-slider]");
 
 	if (root) {
-		const sliders = Array.from(root.querySelectorAll<HTMLElement>('.slider'));
-		const dialog = root.querySelector<HTMLDialogElement>('.lightbox-dialog')!;
-		const dialogTrack = dialog.querySelector<HTMLElement>('.lightbox-dialog__track')!;
-		const dialogPrev = dialog.querySelector<HTMLButtonElement>('.slider__arrow--prev')!;
-		const dialogNext = dialog.querySelector<HTMLButtonElement>('.slider__arrow--next')!;
-		const dialogClose = dialog.querySelector<HTMLButtonElement>('.lightbox-dialog__close')!;
+		const sliders = Array.from(root.querySelectorAll<HTMLElement>(".slider"));
+		const dialog = root.querySelector<HTMLDialogElement>(".lightbox-dialog")!;
+		const dialogTrack = dialog.querySelector<HTMLElement>(
+			".lightbox-dialog__track"
+		)!;
+		const dialogPrev = dialog.querySelector<HTMLButtonElement>(
+			".slider__arrow--prev"
+		)!;
+		const dialogNext = dialog.querySelector<HTMLButtonElement>(
+			".slider__arrow--next"
+		)!;
+		const dialogClose = dialog.querySelector<HTMLButtonElement>(
+			".lightbox-dialog__close"
+		)!;
 
 		const lockPageScroll = () => {
-			document.documentElement.classList.add('lightbox-open');
+			document.documentElement.classList.add("lightbox-open");
 		};
 
 		const unlockPageScroll = () => {
-			document.documentElement.classList.remove('lightbox-open');
+			document.documentElement.classList.remove("lightbox-open");
 		};
 
-		dialog.addEventListener('close', unlockPageScroll);
+		dialog.addEventListener("close", unlockPageScroll);
 
 		let active: HTMLElement | null = sliders.find((s) => !s.hidden) ?? null;
 		let current = 0;
 
-		const getTrack = (s: HTMLElement) => s.querySelector<HTMLElement>('.slider__track')!;
+		const getTrack = (s: HTMLElement) =>
+			s.querySelector<HTMLElement>(".slider__track")!;
 		const getSlides = (s: HTMLElement) =>
-			Array.from(s.querySelectorAll<HTMLElement>('.slider__slide'));
+			Array.from(s.querySelectorAll<HTMLElement>(".slider__slide"));
 		const getDots = (s: HTMLElement) =>
-			Array.from(s.querySelectorAll<HTMLButtonElement>('.slider-dot'));
+			Array.from(s.querySelectorAll<HTMLButtonElement>(".slider-dot"));
 
 		const setActiveDot = (s: HTMLElement, index: number) => {
 			getDots(s).forEach((dot, i) => {
 				const on = i === index;
-				dot.classList.toggle('slider-dot--active', on);
-				if (on) dot.setAttribute('aria-current', 'true');
-				else dot.removeAttribute('aria-current');
+				dot.classList.toggle("slider-dot--active", on);
+				if (on) dot.setAttribute("aria-current", "true");
+				else dot.removeAttribute("aria-current");
 			});
 		};
 
 		const goTo = (s: HTMLElement, index: number, smooth = true) => {
 			const slides = getSlides(s);
 			const i = (index + slides.length) % slides.length;
-			getTrack(s).scrollTo({ left: slides[i].offsetLeft, behavior: smooth ? 'smooth' : 'auto' });
+			getTrack(s).scrollTo({
+				left: slides[i].offsetLeft,
+				behavior: smooth ? "smooth" : "auto"
+			});
 			setActiveDot(s, i);
 			return i;
 		};
@@ -181,21 +293,21 @@ const nextIcon = 'M9 5l7 7-7 7';
 			slides.forEach((slide) => observer.observe(slide));
 
 			getDots(s).forEach((dot) =>
-				dot.addEventListener('click', () => goTo(s, Number(dot.dataset.index)))
+				dot.addEventListener("click", () => goTo(s, Number(dot.dataset.index)))
 			);
-			s.querySelector('.slider__arrow--prev')?.addEventListener('click', () =>
+			s.querySelector(".slider__arrow--prev")?.addEventListener("click", () =>
 				goTo(s, current - 1)
 			);
-			s.querySelector('.slider__arrow--next')?.addEventListener('click', () =>
+			s.querySelector(".slider__arrow--next")?.addEventListener("click", () =>
 				goTo(s, current + 1)
 			);
-			track.addEventListener('keydown', (e) => {
-				if (e.key === 'ArrowLeft') goTo(s, current - 1);
-				if (e.key === 'ArrowRight') goTo(s, current + 1);
+			track.addEventListener("keydown", (e) => {
+				if (e.key === "ArrowLeft") goTo(s, current - 1);
+				if (e.key === "ArrowRight") goTo(s, current + 1);
 			});
 
 			slides.forEach((slide, i) =>
-				slide.addEventListener('click', () => {
+				slide.addEventListener("click", () => {
 					current = i;
 					showInDialog();
 					lockPageScroll();
@@ -205,23 +317,26 @@ const nextIcon = 'M9 5l7 7-7 7';
 		});
 
 		let animating = false;
-		const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const reducedMotion = () =>
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 		const slotAt = (i: number) => dialogTrack.children[i] as HTMLElement;
-		const currentImg = () => slotAt(1).querySelector<HTMLImageElement>('img')!;
+		const currentImg = () => slotAt(1).querySelector<HTMLImageElement>("img")!;
 		const lastIndex = () => (active ? getSlides(active).length - 1 : 0);
 
 		const fillSlot = (slot: HTMLElement, index: number) => {
 			const source = active ? getSlides(active)[index] : undefined;
 			slot.hidden = !source;
 			if (!source) return;
-			const img = slot.querySelector<HTMLImageElement>('img')!;
-			const thumb = source.querySelector('img');
-			const src = source.dataset.full ?? thumb?.currentSrc ?? '';
-			if (img.getAttribute('src') !== src) img.src = src;
-			img.alt = thumb?.alt ?? '';
+			const img = slot.querySelector<HTMLImageElement>("img")!;
+			const thumb = source.querySelector("img");
+			const src = source.dataset.full ?? thumb?.currentSrc ?? "";
+			if (img.getAttribute("src") !== src) img.src = src;
+			img.alt = thumb?.alt ?? "";
 		};
 
-		const dialogDots = dialog.querySelector<HTMLElement>('.lightbox-dialog__dots')!;
+		const dialogDots = dialog.querySelector<HTMLElement>(
+			".lightbox-dialog__dots"
+		)!;
 
 		// Un punto por cada slide del set activo, no solo por las tres precargadas
 		const renderDialogDots = () => {
@@ -229,20 +344,20 @@ const nextIcon = 'M9 5l7 7-7 7';
 			if (dialogDots.children.length !== total) {
 				dialogDots.replaceChildren(
 					...Array.from({ length: total }, (_, i) => {
-						const dot = document.createElement('button');
-						dot.type = 'button';
-						dot.className = 'slider-dot';
-						dot.setAttribute('aria-label', `Ir a la imagen ${i + 1}`);
-						dot.addEventListener('click', () => jumpDialog(i));
+						const dot = document.createElement("button");
+						dot.type = "button";
+						dot.className = "slider-dot";
+						dot.setAttribute("aria-label", `Ir a la imagen ${i + 1}`);
+						dot.addEventListener("click", () => jumpDialog(i));
 						return dot;
 					})
 				);
 			}
 			Array.from(dialogDots.children).forEach((dot, i) => {
 				const on = i === current;
-				dot.classList.toggle('slider-dot--active', on);
-				if (on) dot.setAttribute('aria-current', 'true');
-				else dot.removeAttribute('aria-current');
+				dot.classList.toggle("slider-dot--active", on);
+				if (on) dot.setAttribute("aria-current", "true");
+				else dot.removeAttribute("aria-current");
 			});
 		};
 
@@ -259,8 +374,8 @@ const nextIcon = 'M9 5l7 7-7 7';
 
 		// Solo se cargan las imágenes vecinas que existen (anterior y siguiente)
 		const showInDialog = () => {
-			dialogTrack.style.transition = 'none';
-			dialogTrack.style.transform = '';
+			dialogTrack.style.transition = "none";
+			dialogTrack.style.transform = "";
 			fillSlot(slotAt(0), current - 1);
 			fillSlot(slotAt(1), current);
 			fillSlot(slotAt(2), current + 1);
@@ -287,19 +402,21 @@ const nextIcon = 'M9 5l7 7-7 7';
 				return;
 			}
 			animating = true;
-			dialogTrack.style.transition = 'transform 250ms ease-out';
+			dialogTrack.style.transition = "transform 250ms ease-out";
 			dialogTrack.style.transform = `translateX(${-delta * 100}%)`;
 			window.setTimeout(() => settle(delta), 260);
 		};
 
-		dialogPrev.addEventListener('click', () => stepDialog(-1));
-		dialogNext.addEventListener('click', () => stepDialog(1));
-		dialogClose.addEventListener('click', () => dialog.close());
-		dialog.addEventListener('keydown', (e) => {
-			if (e.key === 'ArrowLeft') stepDialog(-1);
-			if (e.key === 'ArrowRight') stepDialog(1);
+		dialogPrev.addEventListener("click", () => stepDialog(-1));
+		dialogNext.addEventListener("click", () => stepDialog(1));
+		dialogClose.addEventListener("click", () => dialog.close());
+		dialog.addEventListener("keydown", (e) => {
+			if (e.key === "ArrowLeft") stepDialog(-1);
+			if (e.key === "ArrowRight") stepDialog(1);
 		});
-		const dialogContent = dialog.querySelector<HTMLElement>('.lightbox-dialog__content')!;
+		const dialogContent = dialog.querySelector<HTMLElement>(
+			".lightbox-dialog__content"
+		)!;
 
 		// El track sigue al dedo durante el swipe y luego se ajusta a la imagen vecina
 		let touchStart: { x: number; y: number } | null = null;
@@ -307,12 +424,12 @@ const nextIcon = 'M9 5l7 7-7 7';
 		let dragX = 0;
 		const SWIPE_THRESHOLD = 50;
 
-		dialogContent.addEventListener('pointerdown', (e) => {
+		dialogContent.addEventListener("pointerdown", (e) => {
 			if (
-				e.pointerType !== 'touch' ||
+				e.pointerType !== "touch" ||
 				!e.isPrimary ||
 				animating ||
-				(e.target as HTMLElement).closest('button')
+				(e.target as HTMLElement).closest("button")
 			) {
 				return;
 			}
@@ -320,21 +437,23 @@ const nextIcon = 'M9 5l7 7-7 7';
 			dragging = false;
 			dragX = 0;
 		});
-		dialogContent.addEventListener('pointermove', (e) => {
-			if (e.pointerType !== 'touch' || !touchStart) return;
+		dialogContent.addEventListener("pointermove", (e) => {
+			if (e.pointerType !== "touch" || !touchStart) return;
 			const deltaX = e.clientX - touchStart.x;
 			const deltaY = e.clientY - touchStart.y;
 			if (!dragging) {
-				if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+				if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY))
+					return;
 				dragging = true;
 			}
-			const atEdge = (deltaX > 0 && current <= 0) || (deltaX < 0 && current >= lastIndex());
+			const atEdge =
+				(deltaX > 0 && current <= 0) || (deltaX < 0 && current >= lastIndex());
 			dragX = atEdge ? deltaX * 0.3 : deltaX;
-			dialogTrack.style.transition = 'none';
+			dialogTrack.style.transition = "none";
 			dialogTrack.style.transform = `translateX(${dragX}px)`;
 		});
 		const endDrag = (e: PointerEvent, cancelled: boolean) => {
-			if (e.pointerType !== 'touch' || !touchStart) return;
+			if (e.pointerType !== "touch" || !touchStart) return;
 			const wasDragging = dragging;
 			const delta = dragX;
 			touchStart = null;
@@ -342,18 +461,25 @@ const nextIcon = 'M9 5l7 7-7 7';
 			dragX = 0;
 			if (!wasDragging) return;
 			const target = current + (delta < 0 ? 1 : -1);
-			if (!cancelled && Math.abs(delta) >= SWIPE_THRESHOLD && target >= 0 && target <= lastIndex()) {
+			if (
+				!cancelled &&
+				Math.abs(delta) >= SWIPE_THRESHOLD &&
+				target >= 0 &&
+				target <= lastIndex()
+			) {
 				stepDialog(delta < 0 ? 1 : -1);
 				return;
 			}
-			dialogTrack.style.transition = reducedMotion() ? 'none' : 'transform 200ms ease-out';
-			dialogTrack.style.transform = '';
+			dialogTrack.style.transition = reducedMotion()
+				? "none"
+				: "transform 200ms ease-out";
+			dialogTrack.style.transform = "";
 		};
-		dialogContent.addEventListener('pointerup', (e) => endDrag(e, false));
-		dialogContent.addEventListener('pointercancel', (e) => endDrag(e, true));
-		dialog.addEventListener('click', (e) => {
+		dialogContent.addEventListener("pointerup", (e) => endDrag(e, false));
+		dialogContent.addEventListener("pointercancel", (e) => endDrag(e, true));
+		dialog.addEventListener("click", (e) => {
 			const target = e.target as HTMLElement;
-			if (target.closest('button')) return;
+			if (target.closest("button")) return;
 			const clickedImage = currentImg().getBoundingClientRect();
 			const clickedImageArea =
 				e.clientX >= clickedImage.left &&
@@ -442,7 +568,9 @@ const nextIcon = 'M9 5l7 7-7 7';
 			color: $accent;
 			cursor: pointer;
 			opacity: 0;
-			transition: opacity 0.25s ease, background 0.25s ease;
+			transition:
+				opacity 0.25s ease,
+				background 0.25s ease;
 			backdrop-filter: blur(4px);
 
 			svg {
@@ -505,7 +633,9 @@ const nextIcon = 'M9 5l7 7-7 7';
 		background: $accent;
 		opacity: 0.35;
 		cursor: pointer;
-		transition: opacity 0.25s ease, transform 0.25s ease;
+		transition:
+			opacity 0.25s ease,
+			transform 0.25s ease;
 
 		&:hover {
 			opacity: 0.6;
@@ -658,7 +788,7 @@ const nextIcon = 'M9 5l7 7-7 7';
 
 	@media (min-width: $breakpoint-desktop) {
 		.hero-slider {
-			height: calc(27 * var(--space));
+			height: calc(28 * var(--space));
 		}
 	}
 </style>
