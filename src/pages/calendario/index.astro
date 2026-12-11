@@ -8,6 +8,7 @@ import { artistProfile, siteLanguage, siteUrl, websiteSchema } from "@config";
 import { buildWhatsAppSupportUrl, normalizeWhatsAppNumber } from "../../config/payment";
 import { calendarContent, calendarFaqContent } from "@data/calendarContent";
 import { calendarVariants } from "@data/calendarVariants";
+import ogCalendarImage from "@assets/calendar/og-image.jpg";
 import Layout from "@layouts/Layout.astro";
 import { getImage } from "astro:assets";
 
@@ -51,7 +52,7 @@ const structuredData = {
 };
 
 const ogImage = await getImage({
-	src: calendarVariants["desk-2027"].imageAsset,
+	src: ogCalendarImage,
 	width: 1200,
 	format: "jpg"
 });

@@ -17,7 +17,8 @@ export const calendarFaqContent = {
     "Resolvemos tus preguntas sobre el calendario, tiempos de entrega en diciembre y pagos por Nequi o Bre-B.",
   items: [
     {
-      question: "¿Cuál es la diferencia entre el Calendario de Escritorio y el de Pared?",
+      question:
+        "¿Cuál es la diferencia entre el Calendario de Escritorio y el de Pared?",
       answer:
         "El de Escritorio es formato pequeño con base triangular argollada (13 láminas + portada), ideal para tu mesa de trabajo o estudio. El de Pared es formato grande con argollado y colgador metálico Wire-O, pensado para lucir el arte de Cristina como pieza protagonista en casa o en la oficina.",
     },
@@ -27,7 +28,8 @@ export const calendarFaqContent = {
         "Sí. Ambos formatos están impresos en papel de alta calidad apto para escribir encima con comodidad, sin que la tinta se corra ni traspase fácilmente. Están pensados para acompañarte en el día a día anotando tus fechas importantes mientras disfrutas cada ilustración.",
     },
     {
-      question: "¿Es preventa o ya está disponible? ¿Cuándo llega en diciembre?",
+      question:
+        "¿Es preventa o ya está disponible? ¿Cuándo llega en diciembre?",
       answer:
         "No es preventa: es una Edición Limitada 2027 (sin reimpresión) que ya está impresa y con stock físico listo para salir. Despachamos de 1 a 2 días hábiles tras confirmar tu pago. En temporada de diciembre, la entrega estimada es de 2 a 5 días hábiles en Bogotá y Sabana, y de 5 a 10 días hábiles a otras ciudades y municipios.",
     },
@@ -37,12 +39,14 @@ export const calendarFaqContent = {
         "El envío es gratis automático ($0 COP) al llevar 3 o más unidades (Para combinar Escritorio y Pared en el mismo pedido escríbenos por WhatsApp). Para 1 o 2 unidades, la tarifa local es de $10.000 COP en Bogotá D.C. y Sabana (Chía, Cajicá, Cota, Soacha, Zipaquirá, Funza, Mosquera, Madrid, La Calera, Sopó, Tabio y Tenjo), y $16.000 COP al resto de Colombia, incluyendo municipios intermedios y veredas.",
     },
     {
-      question: "¿Cómo pago si solo tienen Nequi y Bre-B? ¿Puedo usar Bancolombia u otro banco?",
+      question:
+        "¿Cómo pago si solo tienen Nequi y Bre-B? ¿Puedo usar Bancolombia u otro banco?",
       answer:
         "¡Claro! Al generar tu pedido recibirás un código único (CL27-...) y nuestros datos de Nequi y llave Bre-B, con 0% de comisiones. Si manejas Bancolombia puedes transferir sin costo adicional hacia Nequi desde la app, o desde cualquier banco usando la llave Bre-B, y enviarnos el comprobante por WhatsApp.",
     },
     {
-      question: "¿Por cuánto tiempo reservan mis unidades y cómo sigo mi envío?",
+      question:
+        "¿Por cuánto tiempo reservan mis unidades y cómo sigo mi envío?",
       answer:
         "Una vez generas tu orden en la web, reservamos tus calendarios durante 24 horas mientras transfieres y envías el comprobante por WhatsApp. Apenas validamos el pago y despachamos tu paquete, te enviamos el número de guía por WhatsApp para que sigas el recorrido.",
     },
@@ -52,12 +56,14 @@ export const calendarFaqContent = {
         "Cuidamos cada paquete al detalle, pero si ocurriera algún daño comprobado durante el transporte, escríbenos de inmediato por WhatsApp con fotos del empaque y del calendario. Te daremos atención directa para resolverlo sin complicaciones.",
     },
     {
-      question: "¿Puedo pedir más de 10 unidades para regalos corporativos o mi empresa?",
+      question:
+        "¿Puedo pedir más de 10 unidades para regalos corporativos o mi empresa?",
       answer:
         "En la web puedes pedir de 1 a 10 unidades por compra (y desde 3 el envío ya es gratis). Si buscas más de 10 calendarios para clientes, equipos de trabajo o regalos empresariales de fin de año, escríbenos directo por WhatsApp y coordinamos tu pedido.",
     },
   ],
-  closing: "¿Tienes otra pregunta sobre tu envío o pedido? Escríbenos por WhatsApp y te respondemos directo.",
+  closing:
+    "¿Tienes otra pregunta sobre tu envío o pedido? Escríbenos por WhatsApp y te respondemos directo.",
   whatsappLabel: "Escríbenos por WhatsApp",
 } as const;
 
@@ -221,7 +227,7 @@ export const calendarContent = {
     },
     trust: [
       { icon: "shield", text: "Envíos asegurados a toda Colombia" },
-      { icon: "truck", text: "Despacho inmediato a partir de noviembre" },
+      { icon: "truck", text: "Despacho inmediato a partir de diciembre" },
     ],
   },
   productSpecs: {
