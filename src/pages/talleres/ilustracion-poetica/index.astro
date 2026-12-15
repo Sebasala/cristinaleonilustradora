@@ -12,6 +12,8 @@ import RecorridoSection from "@components/talleres/ilustracion-poetica/Recorrido
 import { artistProfile, siteLanguage, siteUrl } from '@config';
 import contenido from "@data/taller-ilustracion-poetica";
 import Layout from '@layouts/Layout.astro';
+import WorkshopUnavailable from "@components/talleres/WorkshopUnavailable.astro";
+import { workshopsPublished } from "../../../config/workshops.mjs";
 
 import cristina from "@assets/bio/cristina.jpeg";
 import hoja from "@assets/taller/hoja.png";
@@ -71,17 +73,34 @@ const structuredData = {
 };
 ---
 
-<Layout title={metadata.title} description={metadata.description} url={path} og={metadata.og} structuredData={structuredData}>
-	<main class="poetica-page">
-		<HeroSection content={hero} image={pajaro} />
-		<FilosofiaSection content={filosofia} image={hoja} />
-		<EspacioSection content={espacio} image={taller} />
-		<CtaSection content={cta} image={hoja} />
-		<ProyectoSection content={proyecto} image={pez} />
-		<MentoraSection content={mentora} image={cristina} />
-		<RecorridoSection content={recorrido} image={hongos} />
-		<LogisticaSection content={logistica} image={hoja2}/>
-		<FaqSection content={faqs} image={planta}/>
-	</main>
-	<LeadCaptureForm content={form} />
+<Layout
+	title={metadata.title}
+	description={workshopsPublished
+		? metadata.description
+		: "Las inscripciones al Taller de Ilustración Poética están temporalmente cerradas."}
+	url={path}
+	og={metadata.og}
+	structuredData={workshopsPublished ? structuredData : undefined}
+	robots={workshopsPublished ? "index, follow" : "noindex, follow"}
+>
+	{workshopsPublished ? (
+		<>
+			<main class="poetica-page">
+				<HeroSection content={hero} image={pajaro} />
+				<FilosofiaSection content={filosofia} image={hoja} />
+				<EspacioSection content={espacio} image={taller} />
+				<CtaSection content={cta} image={hoja} />
+				<ProyectoSection content={proyecto} image={pez} />
+				<MentoraSection content={mentora} image={cristina} />
+				<RecorridoSection content={recorrido} image={hongos} />
+				<LogisticaSection content={logistica} image={hoja2} />
+				<FaqSection content={faqs} image={planta} />
+			</main>
+			<LeadCaptureForm content={form} />
+		</>
+	) : (
+		<main>
+			<WorkshopUnavailable />
+		</main>
+	)}
 </Layout>

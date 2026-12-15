@@ -1,6 +1,7 @@
 ---
 import Footer from "@components/Footer.astro";
 import LayoutGlobal from "@layouts/LayoutGlobal.astro";
+import { workshopsPublished } from "../config/workshops.mjs";
 import "@styles/global.scss";
 const { title, description, og, url, structuredData, robots } = Astro.props;
 const properties = {
@@ -15,10 +16,14 @@ const properties = {
 			href: "/calendario",
 			label: "Calendario"
 		},
-		{
-			href: "/talleres/ilustracion-poetica/",
-			label: "Taller"
-		},
+		...(workshopsPublished
+			? [
+					{
+						href: "/talleres/ilustracion-poetica/",
+						label: "Taller"
+					}
+				]
+			: []),
 		{
 			href: "/biografia",
 			label: "Biografía"

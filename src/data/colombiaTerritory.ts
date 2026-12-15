@@ -31,7 +31,7 @@ export const COLOMBIA_DEPARTMENTS = [
   "Tolima",
   "Valle del Cauca",
   "Vaupés",
-  "Vichada"
+  "Vichada",
 ] as const;
 
 export const CITY_DEPARTMENTS = {
@@ -80,19 +80,19 @@ export const CITY_DEPARTMENTS = {
   Valledupar: "Cesar",
   Villavicencio: "Meta",
   Yopal: "Casanare",
-  Zipaquirá: "Cundinamarca"
+  Zipaquirá: "Cundinamarca",
 };
 
 export const getSuggestedCitiesForDepartment = (department: string) => {
   const SUGGESTED_CITIES = Object.keys(
-    CITY_DEPARTMENTS
+    CITY_DEPARTMENTS,
   ) as (keyof typeof CITY_DEPARTMENTS)[];
   if (!department.trim()) return SUGGESTED_CITIES;
 
   const normalizedDepartment = normalizeTerritoryName(department);
   return SUGGESTED_CITIES.filter(
     (city) =>
-      normalizeTerritoryName(CITY_DEPARTMENTS[city]) === normalizedDepartment
+      normalizeTerritoryName(CITY_DEPARTMENTS[city]) === normalizedDepartment,
   );
 };
 
@@ -108,8 +108,11 @@ const LOCAL_CUNDINAMARCA_CITIES = new Set([
   "la calera",
   "sopo",
   "tabio",
-  "tenjo"
+  "tenjo",
 ]);
+
+export const LOCAL_SHIPPING_COST_COP = 6500;
+export const NATIONAL_SHIPPING_COST_COP = 12500;
 
 export const normalizeTerritoryName = (value: string): string =>
   value
@@ -121,21 +124,21 @@ export const normalizeTerritoryName = (value: string): string =>
 export const calculateShippingRate = (
   department: string,
   city: string,
-  quantity: number
+  quantity: number,
 ): number => {
   if (quantity >= 3) return 0;
-  if (!department.trim() || !city.trim()) return 16_000;
+  if (!department.trim() || !city.trim()) return NATIONAL_SHIPPING_COST_COP;
 
   const normalizedDepartment = normalizeTerritoryName(department);
   const normalizedCity = normalizeTerritoryName(city);
 
-  if (normalizedDepartment === "bogota d.c.") return 10_000;
+  if (normalizedDepartment === "bogota d.c.") return LOCAL_SHIPPING_COST_COP;
   if (
     normalizedDepartment === "cundinamarca" &&
     LOCAL_CUNDINAMARCA_CITIES.has(normalizedCity)
   ) {
-    return 10_000;
+    return LOCAL_SHIPPING_COST_COP;
   }
 
-  return 16_000;
+  return NATIONAL_SHIPPING_COST_COP;
 };

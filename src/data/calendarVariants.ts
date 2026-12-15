@@ -1,6 +1,5 @@
 import deskHeroImg from "@assets/calendar/escritorio.jpeg";
 import wallHeroImg from "@assets/calendar/pared.jpeg";
-import type { ImageMetadata } from "astro";
 import { calendarPrices, type CalendarVariantId } from "./calendarPrices";
 
 export type { CalendarVariantId } from "./calendarPrices";
@@ -14,7 +13,7 @@ export interface CalendarVariant {
   idealUse: string;
   priceCOP: number;
   badge: string;
-  imageAsset: ImageMetadata;
+  imageAsset: typeof deskHeroImg;
   alt: string;
 }
 
@@ -32,9 +31,9 @@ export const formatCOP = (amount: number): string => {
 export const calendarVariants: Record<CalendarVariantId, CalendarVariant> = {
   "desk-2027": {
     alt: "Calendario de Escritorio 2027 - Cristina León",
-    badge: "Ideal para el escritorio",
+    badge: "Escritorio",
     base: "Base triangular plegable",
-    dimensions: "17 × 23 cm",
+    dimensions: "17 × 22 cm",
     id: "desk-2027",
     imageAsset: deskHeroImg,
     idealUse: "Escritorio de trabajo o estudio personal",
@@ -44,9 +43,9 @@ export const calendarVariants: Record<CalendarVariantId, CalendarVariant> = {
   },
   "wall-2027": {
     alt: "Calendario de Pared 2027 con Wire-O - Cristina León",
-    badge: "Formato lámina decorativa",
+    badge: "Pared",
     base: "Argollado Wire-O metálico con colgador central",
-    dimensions: "28 × 39 cm",
+    dimensions: "28 × 38.5 cm",
     id: "wall-2027",
     imageAsset: wallHeroImg,
     idealUse: "Pared de sala o estudio creativo",
