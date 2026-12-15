@@ -1,7 +1,10 @@
 ---
-import pajaro from '@assets/taller/pajaro.png';
-import Layout from '@layouts/Layout.astro';
-import TallerCard from '../../components/talleres/TallerCard.astro';
+import pajaro from "@assets/taller/pajaro.png";
+import WorkshopUnavailable from "@components/talleres/WorkshopUnavailable.astro";
+import Layout from "@layouts/Layout.astro";
+import { workshopsPublished } from "../../config/workshops.mjs";
+
+import TallerCard from "../../components/talleres/TallerCard.astro";
 
 const content = {
   id: "ilustracion-poetica",
@@ -24,21 +27,26 @@ const content = {
 }
 ---
 
-<Layout 
+<Layout
   title="Talleres"
-  description="Explora los talleres de Cristina León en Bogotá."
+  description={workshopsPublished
+    ? "Explora los talleres de Cristina León en Bogotá."
+    : "Las inscripciones a los talleres de Cristina León están temporalmente cerradas."}
+  robots={workshopsPublished ? "index, follow" : "noindex, follow"}
 >
   <main>
+    {workshopsPublished ? (
       <nav>
         <ul>
           <li>
-            <TallerCard
-              content={content}
-            />
+            <TallerCard content={content} />
           </li>
         </ul>
       </nav>
-    </main>
+    ) : (
+      <WorkshopUnavailable />
+    )}
+  </main>
 </Layout>
 
 <style>

@@ -1,9 +1,8 @@
 export const authorTrustContent = {
   imageAlt: "Cristina León dibujando en su estudio",
-  eyebrow: "La artista detrás del calendario",
   title: "Cristina León",
-  role: "Artista plástica e ilustradora colombiana",
-  bio: "Formada en Bogotá y Barcelona, Cristina plasma en su obra su amor por los animales y la naturaleza para invitar a una mirada más consciente sobre nuestro entorno. Su trazo —presente en libros de Editorial Visor y exposiciones en Colombia y España— da vida a esta edición de colección.",
+  role: "Artista plástica, ilustradora y docente colombiana.",
+  bio: "Su trabajo transita entre la pintura, la ilustración y la enseñanza. Su universo creativo nace de la observación y la sensibilidad, y explora los límites entre la realidad y la fantasía para crear imágenes que evocan, sugieren y despiertan nuevas miradas. Para ella, crear imágenes es también una manera de observar, detenerse y estar en el mundo.",
   highlights: [
     "Arte y conciencia ambiental",
     "Exposiciones en Bogotá y Barcelona",
@@ -208,7 +207,7 @@ export const calendarContent = {
     title: "Calendario 2027",
     subtitle: "Ilustraciones de Cristina León",
     intro:
-      "Doce meses ilustrados que celebran la biodiversidad y la calma visual. Impreso sobre papel ecológico de alto gramaje para acompañar y vestir tus espacios día a día.",
+      "Más que una herramienta de organización: es una pieza única que te acompañará en cada día del 2027, decorando tu espacio y ayudándote a planificar tu año con sentido.",
     selectorLabel: "Formato:",
     quantityLabel: "Cantidad:",
     specs: {
